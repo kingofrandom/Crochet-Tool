@@ -42,48 +42,122 @@ class _MainTabNavigatorState extends State<MainTabNavigator> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: IndexedStack(
-        index: _currentIndex,
-        children: _screens,
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppTheme.background,
+              AppTheme.backgroundGradientStart,
+              AppTheme.backgroundGradientEnd,
+            ],
+          ),
+        ),
+        child: IndexedStack(
+          index: _currentIndex,
+          children: _screens,
+        ),
       ),
-      bottomNavigationBar: BottomNavigationBar(
-        currentIndex: _currentIndex,
-        onTap: _onTabTapped,
-        type: BottomNavigationBarType.fixed,
-        selectedItemColor: AppTheme.primarySageGreen,
-        unselectedItemColor: AppTheme.textDarkCharcoal.withOpacity(0.6),
-        backgroundColor: AppTheme.surfaceWarmCream,
-        selectedLabelStyle: Theme.of(context).textTheme.labelSmall?.copyWith(
-              fontWeight: FontWeight.bold,
+      bottomNavigationBar: Container(
+        decoration: BoxDecoration(
+          color: AppTheme.surfaceGlassStrong,
+          boxShadow: [
+            BoxShadow(
+              color: AppTheme.primary.withOpacity(0.08),
+              offset: const Offset(0, -4),
+              blurRadius: 12,
+              spreadRadius: 0,
             ),
-        unselectedLabelStyle: Theme.of(context).textTheme.labelSmall,
-        items: const [
-          BottomNavigationBarItem(
-            icon: Icon(Icons.home_outlined),
-            activeIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.auto_awesome_outlined),
-            activeIcon: Icon(Icons.auto_awesome),
-            label: 'Generator',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.pattern_outlined),
-            activeIcon: Icon(Icons.pattern),
-            label: 'Patterns',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.shopping_cart_outlined),
-            activeIcon: Icon(Icons.shopping_cart),
-            label: 'Shopping',
-          ),
-          BottomNavigationBarItem(
-            icon: Icon(Icons.inventory_2_outlined),
-            activeIcon: Icon(Icons.inventory_2),
-            label: 'Stash',
-          ),
-        ],
+          ],
+        ),
+        child: BottomNavigationBar(
+          currentIndex: _currentIndex,
+          onTap: _onTabTapped,
+          type: BottomNavigationBarType.fixed,
+          selectedItemColor: AppTheme.primary,
+          unselectedItemColor: AppTheme.textMuted,
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          selectedLabelStyle: Theme.of(context).textTheme.labelLarge?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+          unselectedLabelStyle: Theme.of(context).textTheme.labelLarge,
+          selectedFontSize: 12,
+          unselectedFontSize: 12,
+          items: [
+            BottomNavigationBarItem(
+              icon: _TabIcon(
+                icon: Icons.home_outlined,
+                activeIcon: Icons.home,
+                isActive: _currentIndex == 0,
+              ),
+              label: 'Home',
+            ),
+            BottomNavigationBarItem(
+              icon: _TabIcon(
+                icon: Icons.auto_awesome_outlined,
+                activeIcon: Icons.auto_awesome,
+                isActive: _currentIndex == 1,
+              ),
+              label: 'Generate',
+            ),
+            BottomNavigationBarItem(
+              icon: _TabIcon(
+                icon: Icons.pattern_outlined,
+                activeIcon: Icons.pattern,
+                isActive: _currentIndex == 2,
+              ),
+              label: 'Patterns',
+            ),
+            BottomNavigationBarItem(
+              icon: _TabIcon(
+                icon: Icons.shopping_cart_outlined,
+                activeIcon: Icons.shopping_cart,
+                isActive: _currentIndex == 3,
+              ),
+              label: 'Shopping',
+            ),
+            BottomNavigationBarItem(
+              icon: _TabIcon(
+                icon: Icons.inventory_2_outlined,
+                activeIcon: Icons.inventory_2,
+                isActive: _currentIndex == 4,
+              ),
+              label: 'Stash',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _TabIcon extends StatelessWidget {
+  final IconData icon;
+  final IconData activeIcon;
+  final bool isActive;
+
+  const _TabIcon({
+    required this.icon,
+    required this.activeIcon,
+    required this.isActive,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: isActive
+            ? AppTheme.surfacePurple
+            : Colors.transparent,
+        borderRadius: BorderRadius.circular(AppTheme.radiusMD),
+      ),
+      child: Icon(
+        isActive ? activeIcon : icon,
+        size: isActive ? 24 : 22,
+        color: isActive ? AppTheme.primary : AppTheme.textMuted,
       ),
     );
   }

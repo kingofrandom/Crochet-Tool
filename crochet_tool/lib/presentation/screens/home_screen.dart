@@ -19,174 +19,196 @@ class HomeScreen extends ConsumerWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Dashboard'),
+        title: const Text('Projects'),
         actions: [
-          IconButton(
-            icon: const Icon(Icons.queue_music_outlined),
-            tooltip: 'My Queue',
-            onPressed: () => context.push('/queue'),
+          Container(
+            margin: const EdgeInsets.only(right: AppTheme.spacingLG),
+            decoration: BoxDecoration(
+              color: AppTheme.surfacePurple,
+              borderRadius: BorderRadius.circular(AppTheme.radiusMD),
+            ),
+            child: IconButton(
+              icon: const Icon(Icons.queue_music_outlined),
+              tooltip: 'My Queue',
+              onPressed: () => context.push('/queue'),
+              color: AppTheme.primary,
+            ),
           ),
         ],
       ),
-      body: RefreshIndicator(
-        onRefresh: () async {
-          // Trigger refresh of providers
-          ref.invalidate(projectListProvider(userId));
-          ref.invalidate(yarnStashListProvider(userId));
-        },
-        child: SingleChildScrollView(
-          physics: const AlwaysScrollableScrollPhysics(),
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              // Welcome Section
-              Card(
-                color: AppTheme.primarySageGreen.withOpacity(0.1),
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'Welcome back!',
-                        style:
-                            Theme.of(context).textTheme.headlineSmall?.copyWith(
-                                  fontWeight: FontWeight.bold,
-                                ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        'Ready to continue your crochet journey?',
-                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppTheme.textDarkCharcoal.withOpacity(0.7),
-                            ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Quick Stats
-              Text(
-                'Overview',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.inventory_2,
-                      label: 'Yarn Stash',
-                      value: yarnStashAsync.when(
-                        data: (list) => list.length.toString(),
-                        loading: () => '...',
-                        error: (_, __) => '0',
-                      ),
-                      color: AppTheme.primarySageGreen,
-                      onTap: () => context.go('/tabs?tab=4'), // Stash tab
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: _StatCard(
-                      icon: Icons.work_outline,
-                      label: 'Projects',
-                      value: projectsAsync.when(
-                        data: (list) => list.length.toString(),
-                        loading: () => '...',
-                        error: (_, __) => '0',
-                      ),
-                      color: AppTheme.secondaryTerracotta,
-                      onTap: () => context.push('/projects'),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 24),
-
-              // Recent Projects Section
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  Text(
-                    'Recent Projects',
-                    style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  TextButton(
-                    onPressed: () => context.push('/projects'),
-                    child: const Text('View All'),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              projectsAsync.when(
-                data: (projects) {
-                  if (projects.isEmpty) {
-                    return _EmptyStateCard(
-                      icon: Icons.work_outline,
-                      message: 'No projects yet',
-                      actionLabel: 'Create Project',
-                      onAction: () => context.push('/projects/add'),
-                    );
-                  }
-                  final recentProjects = projects.take(3).toList();
-                  return Column(
-                    children: recentProjects
-                        .map((project) => _ProjectCard(
-                              project: project,
-                              onTap: () =>
-                                  context.push('/projects/${project.id}'),
-                            ))
-                        .toList(),
-                  );
-                },
-                loading: () => const Center(child: CircularProgressIndicator()),
-                error: (error, stack) => Center(
-                  child: Text('Error: $error'),
-                ),
-              ),
-              const SizedBox(height: 24),
-
-              // Quick Actions
-              Text(
-                'Quick Actions',
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                      fontWeight: FontWeight.bold,
-                    ),
-              ),
-              const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  _QuickActionButton(
-                    icon: Icons.auto_awesome,
-                    label: 'Generate Pattern',
-                    onTap: () => context.go('/tabs?tab=1'), // Generator tab
-                  ),
-                  _QuickActionButton(
-                    icon: Icons.add_shopping_cart,
-                    label: 'Shopping List',
-                    onTap: () => context.go('/tabs?tab=3'), // Shopping tab
-                  ),
-                  _QuickActionButton(
-                    icon: Icons.pattern,
-                    label: 'My Patterns',
-                    onTap: () => context.go('/tabs?tab=2'), // Patterns tab
-                  ),
-                ],
-              ),
+      body: Container(
+        decoration: const BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              AppTheme.background,
+              AppTheme.backgroundGradientStart,
+              AppTheme.backgroundGradientEnd,
             ],
+          ),
+        ),
+        child: RefreshIndicator(
+          onRefresh: () async {
+            // Trigger refresh of providers
+            ref.invalidate(projectListProvider(userId));
+            ref.invalidate(yarnStashListProvider(userId));
+          },
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            padding: const EdgeInsets.all(AppTheme.spacingLG),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                // Welcome Section with Gradient Card
+                Container(
+                  decoration: BoxDecoration(
+                    gradient: const LinearGradient(
+                      colors: [
+                        AppTheme.cardGradientStart,
+                        AppTheme.cardGradientEnd,
+                      ],
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                    ),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+                    boxShadow: AppTheme.shadowMD,
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(AppTheme.spacingXL),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Welcome back!',
+                          style: Theme.of(context).textTheme.displaySmall,
+                        ),
+                        const SizedBox(height: AppTheme.spacingSM),
+                        Text(
+                          'Ready to continue your crochet journey?',
+                          style:
+                              Theme.of(context).textTheme.bodyLarge?.copyWith(
+                                    color: AppTheme.textSecondary,
+                                  ),
+                        ),
+                      ],
+                    ),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spacingXXL),
+
+                // Quick Stats
+                Text(
+                  'Overview',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppTheme.spacingLG),
+                Row(
+                  children: [
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.inventory_2_outlined,
+                        label: 'Yarn Stash',
+                        value: yarnStashAsync.when(
+                          data: (list) => list.length.toString(),
+                          loading: () => '...',
+                          error: (_, __) => '0',
+                        ),
+                        color: AppTheme.primary,
+                        onTap: () => context.go('/tabs?tab=4'), // Stash tab
+                      ),
+                    ),
+                    const SizedBox(width: AppTheme.spacingMD),
+                    Expanded(
+                      child: _StatCard(
+                        icon: Icons.work_outline,
+                        label: 'Projects',
+                        value: projectsAsync.when(
+                          data: (list) => list.length.toString(),
+                          loading: () => '...',
+                          error: (_, __) => '0',
+                        ),
+                        color: AppTheme.secondary,
+                        onTap: () => context.push('/projects'),
+                      ),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTheme.spacingXXL),
+
+                // Recent Projects Section
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    Text(
+                      'Recent Projects',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
+                    TextButton(
+                      onPressed: () => context.push('/projects'),
+                      child: const Text('View All'),
+                    ),
+                  ],
+                ),
+                const SizedBox(height: AppTheme.spacingMD),
+                projectsAsync.when(
+                  data: (projects) {
+                    if (projects.isEmpty) {
+                      return _EmptyStateCard(
+                        icon: Icons.work_outline,
+                        message: 'No projects yet',
+                        actionLabel: 'Create Project',
+                        onAction: () => context.push('/projects/add'),
+                      );
+                    }
+                    final recentProjects = projects.take(3).toList();
+                    return Column(
+                      children: recentProjects
+                          .map((project) => _ProjectCard(
+                                project: project,
+                                onTap: () =>
+                                    context.push('/projects/${project.id}'),
+                              ))
+                          .toList(),
+                    );
+                  },
+                  loading: () =>
+                      const Center(child: CircularProgressIndicator()),
+                  error: (error, stack) => Center(
+                    child: Text('Error: $error'),
+                  ),
+                ),
+                const SizedBox(height: AppTheme.spacingXXL),
+
+                // Quick Actions
+                Text(
+                  'Quick Actions',
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
+                const SizedBox(height: AppTheme.spacingLG),
+                Wrap(
+                  spacing: AppTheme.spacingMD,
+                  runSpacing: AppTheme.spacingMD,
+                  children: [
+                    _QuickActionButton(
+                      icon: Icons.auto_awesome_outlined,
+                      label: 'Generate Pattern',
+                      onTap: () => context.go('/tabs?tab=1'), // Generator tab
+                    ),
+                    _QuickActionButton(
+                      icon: Icons.add_shopping_cart_outlined,
+                      label: 'Shopping List',
+                      onTap: () => context.go('/tabs?tab=3'), // Shopping tab
+                    ),
+                    _QuickActionButton(
+                      icon: Icons.pattern_outlined,
+                      label: 'My Patterns',
+                      onTap: () => context.go('/tabs?tab=2'), // Patterns tab
+                    ),
+                  ],
+                ),
+              ],
+            ),
           ),
         ),
       ),
@@ -212,31 +234,43 @@ class _StatCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+            boxShadow: AppTheme.shadowLG,
+          ),
+          padding: const EdgeInsets.all(AppTheme.spacingLG),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Icon(icon, color: color, size: 32),
-              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.all(AppTheme.spacingSM),
+                decoration: BoxDecoration(
+                  color: color.withOpacity(0.15),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusSM),
+                ),
+                child: Icon(icon, color: color, size: 24),
+              ),
+              const SizedBox(height: AppTheme.spacingMD),
               Text(
                 value,
-                style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                style: Theme.of(context).textTheme.displaySmall?.copyWith(
                       color: color,
                     ),
               ),
-              const SizedBox(height: 4),
+              const SizedBox(height: AppTheme.spacingXS),
               Text(
                 label,
                 style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: AppTheme.textDarkCharcoal.withOpacity(0.7),
+                      color: AppTheme.textSecondary,
                     ),
               ),
             ],
@@ -256,30 +290,36 @@ class _ProjectCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
-      margin: const EdgeInsets.only(bottom: 12),
+      elevation: 0,
+      margin: const EdgeInsets.only(bottom: AppTheme.spacingMD),
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.all(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+            boxShadow: AppTheme.shadowLG,
+          ),
+          padding: const EdgeInsets.all(AppTheme.spacingLG),
           child: Row(
             children: [
               Container(
                 width: 48,
                 height: 48,
                 decoration: BoxDecoration(
-                  color: AppTheme.primarySageGreen.withOpacity(0.2),
-                  borderRadius: BorderRadius.circular(8),
+                  color: AppTheme.surfacePurple,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusMD),
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.work_outline,
-                  color: AppTheme.primarySageGreen,
+                  color: AppTheme.primary,
                 ),
               ),
-              const SizedBox(width: 16),
+              const SizedBox(width: AppTheme.spacingLG),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -287,22 +327,22 @@ class _ProjectCard extends StatelessWidget {
                     Text(
                       project.title ?? 'Untitled Project',
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
+                            fontWeight: FontWeight.w600,
                           ),
                     ),
-                    const SizedBox(height: 4),
+                    const SizedBox(height: AppTheme.spacingXS),
                     Text(
                       project.status ?? 'Unknown',
                       style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                            color: AppTheme.textDarkCharcoal.withOpacity(0.6),
+                            color: AppTheme.textSecondary,
                           ),
                     ),
                   ],
                 ),
               ),
-              Icon(
+              const Icon(
                 Icons.chevron_right,
-                color: AppTheme.textDarkCharcoal.withOpacity(0.4),
+                color: AppTheme.textMuted,
               ),
             ],
           ),
@@ -328,26 +368,32 @@ class _EmptyStateCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
       ),
-      child: Padding(
-        padding: const EdgeInsets.all(24),
+      child: Container(
+        decoration: BoxDecoration(
+          color: AppTheme.surface,
+          borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+          boxShadow: AppTheme.shadowLG,
+        ),
+        padding: const EdgeInsets.all(AppTheme.spacingXXL),
         child: Column(
           children: [
             Icon(
               icon,
-              size: 48,
-              color: AppTheme.textDarkCharcoal.withOpacity(0.4),
+              size: 64,
+              color: AppTheme.textMuted,
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: AppTheme.spacingMD),
             Text(
               message,
-              style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                    color: AppTheme.textDarkCharcoal.withOpacity(0.6),
+              style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                    color: AppTheme.textSecondary,
                   ),
             ),
-            const SizedBox(height: 16),
+            const SizedBox(height: AppTheme.spacingLG),
             OutlinedButton(
               onPressed: onAction,
               child: Text(actionLabel),
@@ -373,20 +419,34 @@ class _QuickActionButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(12),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+            boxShadow: AppTheme.shadowMD,
+          ),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppTheme.spacingXL,
+            vertical: AppTheme.spacingLG,
+          ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              Icon(icon, color: AppTheme.primarySageGreen),
-              const SizedBox(width: 8),
-              Text(label),
+              Icon(icon, color: AppTheme.primary, size: 20),
+              const SizedBox(width: AppTheme.spacingSM),
+              Text(
+                label,
+                style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                      fontWeight: FontWeight.w500,
+                    ),
+              ),
             ],
           ),
         ),
