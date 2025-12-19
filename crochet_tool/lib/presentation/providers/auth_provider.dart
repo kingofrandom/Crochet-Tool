@@ -10,7 +10,7 @@ Stream<AuthState> authState(AuthStateRef ref) {
     return supabase.auth.onAuthStateChange;
   } catch (e) {
     // Return empty stream if Supabase not initialized
-    return Stream.value(AuthState(AuthChangeEvent.initialSession, null));
+    return Stream.value(const AuthState(AuthChangeEvent.initialSession, null));
   }
 }
 

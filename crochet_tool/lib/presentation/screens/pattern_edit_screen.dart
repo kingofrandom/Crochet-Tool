@@ -266,7 +266,7 @@ class _PatternEditScreenState extends ConsumerState<PatternEditScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedDifficulty,
+                initialValue: _selectedDifficulty,
                 decoration: const InputDecoration(
                   labelText: 'Difficulty (Optional)',
                   border: OutlineInputBorder(
@@ -287,7 +287,7 @@ class _PatternEditScreenState extends ConsumerState<PatternEditScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: _selectedCategory,
+                initialValue: _selectedCategory,
                 decoration: const InputDecoration(
                   labelText: 'Category (Optional)',
                   border: OutlineInputBorder(
