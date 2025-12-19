@@ -177,7 +177,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
               mainAxisSize: MainAxisSize.min,
               children: [
                 DropdownButtonFormField<String>(
-                  value: selectedType,
+                  initialValue: selectedType,
                   decoration: const InputDecoration(
                     labelText: 'Type',
                     border: OutlineInputBorder(),
@@ -320,7 +320,7 @@ class _QueueItemCard extends StatelessWidget {
           backgroundColor: AppTheme.primarySageGreen.withOpacity(0.2),
           child: Text(
             '${item.position + 1}',
-            style: TextStyle(
+            style: const TextStyle(
               color: AppTheme.primarySageGreen,
               fontWeight: FontWeight.bold,
             ),
@@ -328,7 +328,7 @@ class _QueueItemCard extends StatelessWidget {
         ),
         title: Text(item.itemTitle),
         subtitle: Text(
-          '${item.itemType.toUpperCase()}',
+          item.itemType.toUpperCase(),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
                 color: AppTheme.textDarkCharcoal.withOpacity(0.6),
               ),

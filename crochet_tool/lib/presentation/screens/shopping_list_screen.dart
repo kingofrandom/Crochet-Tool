@@ -339,7 +339,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: selectedCategory,
+                initialValue: selectedCategory,
                 decoration: const InputDecoration(
                   labelText: 'Category',
                   border: OutlineInputBorder(),
@@ -437,7 +437,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(
-                value: selectedCategory,
+                initialValue: selectedCategory,
                 decoration: const InputDecoration(
                   labelText: 'Category',
                   border: OutlineInputBorder(),
@@ -571,12 +571,12 @@ class _ShoppingItemCard extends StatelessWidget {
             : PopupMenuButton(
                 itemBuilder: (context) => [
                   PopupMenuItem(
-                    child: const Text('Edit'),
                     onTap: onEdit,
+                    child: const Text('Edit'),
                   ),
                   PopupMenuItem(
-                    child: const Text('Delete'),
                     onTap: onDelete,
+                    child: const Text('Delete'),
                   ),
                 ],
               ),

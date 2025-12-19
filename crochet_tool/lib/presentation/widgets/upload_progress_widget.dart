@@ -35,7 +35,8 @@ class UploadProgressWidget extends StatelessWidget {
           LinearProgressIndicator(
             value: progress / 100,
             backgroundColor: AppTheme.textDarkCharcoal.withOpacity(0.1),
-            valueColor: AlwaysStoppedAnimation<Color>(AppTheme.primarySageGreen),
+            valueColor:
+                const AlwaysStoppedAnimation<Color>(AppTheme.primarySageGreen),
             minHeight: 8,
             borderRadius: BorderRadius.circular(4),
           ),
@@ -51,4 +52,3 @@ class UploadProgressWidget extends StatelessWidget {
     );
   }
 }
-

@@ -63,7 +63,7 @@ class PdfPickerWidget extends StatelessWidget {
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Icon(
+                        const Icon(
                           Icons.picture_as_pdf,
                           size: 48,
                           color: AppTheme.primarySageGreen,

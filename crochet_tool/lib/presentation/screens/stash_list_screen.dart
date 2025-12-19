@@ -84,69 +84,94 @@ class _YarnStashCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Card(
+      elevation: 0,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
       ),
       child: InkWell(
         onTap: onTap,
-        borderRadius: BorderRadius.circular(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (yarn.photoUrl != null)
-              ClipRRect(
-                borderRadius:
-                    const BorderRadius.vertical(top: Radius.circular(16)),
-                child: CachedNetworkImage(
-                  imageUrl: yarn.photoUrl,
-                  width: double.infinity,
-                  height: 200,
-                  fit: BoxFit.cover,
-                  placeholder: (context, url) => Container(
-                    height: 200,
-                    color: AppTheme.surfaceWarmCream,
-                    child: const Center(child: CircularProgressIndicator()),
+        borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+        child: Container(
+          decoration: BoxDecoration(
+            color: AppTheme.surface,
+            borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+            boxShadow: AppTheme.shadowLG,
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              if (yarn.photoUrl != null)
+                ClipRRect(
+                  borderRadius: const BorderRadius.vertical(
+                    top: Radius.circular(AppTheme.radiusLG),
                   ),
-                  errorWidget: (context, url, error) => Container(
+                  child: CachedNetworkImage(
+                    imageUrl: yarn.photoUrl,
+                    width: double.infinity,
                     height: 200,
-                    color: AppTheme.surfaceWarmCream,
-                    child: const Icon(Icons.error),
+                    fit: BoxFit.cover,
+                    placeholder: (context, url) => Container(
+                      height: 200,
+                      color: AppTheme.surfaceVariant,
+                      child: const Center(child: CircularProgressIndicator()),
+                    ),
+                    errorWidget: (context, url, error) => Container(
+                      height: 200,
+                      color: AppTheme.surfaceVariant,
+                      child: const Icon(Icons.error, color: AppTheme.textMuted),
+                    ),
+                  ),
+                )
+              else
+                Container(
+                  height: 200,
+                  decoration: const BoxDecoration(
+                    color: AppTheme.surfaceVariant,
+                    borderRadius: BorderRadius.vertical(
+                      top: Radius.circular(AppTheme.radiusLG),
+                    ),
+                  ),
+                  child: const Icon(
+                    Icons.image_not_supported,
+                    color: AppTheme.textMuted,
+                    size: 48,
                   ),
                 ),
-              )
-            else
-              Container(
-                height: 200,
-                color: AppTheme.surfaceWarmCream,
-                child: const Icon(Icons.image_not_supported),
+              Padding(
+                padding: const EdgeInsets.all(AppTheme.spacingMD),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      yarn.brand ?? 'Unknown Brand',
+                      style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppTheme.spacingXS),
+                    Text(
+                      yarn.colorway ?? 'No colorway',
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                            color: AppTheme.primary,
+                            fontWeight: FontWeight.w500,
+                          ),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                    const SizedBox(height: AppTheme.spacingXS),
+                    Text(
+                      '${yarn.quantity} skeins • ${yarn.weight}',
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: AppTheme.textSecondary,
+                          ),
+                    ),
+                  ],
+                ),
               ),
-            Padding(
-              padding: const EdgeInsets.all(12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(
-                    yarn.brand ?? 'Unknown Brand',
-                    style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                          fontWeight: FontWeight.bold,
-                        ),
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    yarn.colorway ?? 'No colorway',
-                    style: Theme.of(context).textTheme.bodyMedium,
-                  ),
-                  const SizedBox(height: 4),
-                  Text(
-                    '${yarn.quantity} skeins • ${yarn.weight}',
-                    style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                          color: AppTheme.textDarkCharcoal.withOpacity(0.7),
-                        ),
-                  ),
-                ],
-              ),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );
