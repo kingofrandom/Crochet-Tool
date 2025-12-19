@@ -1,0 +1,1 @@
+targets:\n  \$default:\n    builders:\n      freezed:\n        options:\n          build_extensions:\n            .dart:\n              - .freezed.dart\n              - .g.dart\n      riverpod_generator:\n        options:\n          build_extensions:\n            .dart:\n              - .g.dart\n

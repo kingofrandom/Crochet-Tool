@@ -1,0 +1,20 @@
+# PowerSync Sync Rules for Crochet-Tool
+# These rules ensure users only download their own stash and projects.
+
+bucket_definitions:
+  # Bucket 1: The User's Private Data
+  # Only sync rows where the user_id matches the authenticated user.
+  user_private_data:
+    parameters: 
+      - select * from auth.uid()
+    data:
+      - select * from projects where user_id = bucket.user_id
+      - select * from yarn_stash where user_id = bucket.user_id
+      - select * from counters where project_id in (select id from projects where user_id = bucket.user_id)
+      - select * from annotations where project_id in (select id from projects where user_id = bucket.user_id)
+
+  # Bucket 2: Global/Public Data
+  # Example: Public pattern library available to everyone.
+  global_catalog:
+    data:
+      - select * from patterns where is_public = true
