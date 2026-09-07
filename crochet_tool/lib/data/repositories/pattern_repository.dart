@@ -14,7 +14,7 @@ class PatternRepository {
       return Stream.value([]);
     }
     return _db
-        .watch('SELECT * FROM patterns WHERE user_id = "$userId" ORDER BY created_at DESC')
+        .watch("SELECT * FROM patterns WHERE user_id = '$userId' ORDER BY created_at DESC")
         .map((rows) => rows.map((row) => Pattern.fromJson(row)).toList());
   }
 
@@ -34,7 +34,7 @@ class PatternRepository {
       return Stream.value(null);
     }
     return _db
-        .watch('SELECT * FROM patterns WHERE id = "$patternId"')
+        .watch("SELECT * FROM patterns WHERE id = '$patternId'")
         .map((rows) => rows.isEmpty
             ? null
             : Pattern.fromJson(rows.first));
@@ -98,4 +98,3 @@ class PatternRepository {
     await _db.execute('DELETE FROM patterns WHERE id = ?', [id]);
   }
 }
-

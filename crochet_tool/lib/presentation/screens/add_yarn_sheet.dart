@@ -45,6 +45,12 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
   ];
 
   @override
+  void initState() {
+    super.initState();
+    _quantityController.text = '1';
+  }
+
+  @override
   void dispose() {
     _brandController.dispose();
     _colorwayController.dispose();
@@ -62,6 +68,9 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
     setState(() => _isLoading = true);
 
     try {
+      final userId = ref.read(effectiveUserIdProvider);
+      final yarnId = const Uuid().v4();
+
       // Upload image if selected
       String? photoUrl = _uploadedImageUrl;
       if (_selectedImagePath != null && photoUrl == null) {
@@ -72,9 +81,6 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
           });
 
           final uploadService = ref.read(uploadServiceProvider);
-          final currentUser = ref.read(currentUserProvider);
-          final userId = currentUser?.id ?? 'temp-user-id';
-          final yarnId = const Uuid().v4();
 
           final file = File(_selectedImagePath!);
           photoUrl = await uploadService.uploadFileWithQueue(
@@ -122,10 +128,8 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
       }
 
       final now = DateTime.now().toIso8601String();
-      final currentUser = ref.read(currentUserProvider);
-      final userId = currentUser?.id ?? 'temp-user-id';
       final yarn = YarnStash(
-        id: const Uuid().v4(),
+        id: yarnId,
         userId: userId,
         brand: _brandController.text.trim(),
         colorway: _colorwayController.text.trim(),
@@ -178,6 +182,14 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
     }
   }
 
+  void _adjustQuantity(double delta) {
+    final current = double.tryParse(_quantityController.text) ?? 1;
+    final next = (current + delta).clamp(0.25, 999).toDouble();
+    _quantityController.text = next == next.roundToDouble()
+        ? next.toInt().toString()
+        : next.toStringAsFixed(2);
+  }
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -191,101 +203,31 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              TextFormField(
-                controller: _brandController,
-                decoration: const InputDecoration(
-                  labelText: 'Brand *',
-                  hintText: 'e.g., Red Heart, Lion Brand',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
-                  ),
+              Container(
+                decoration: BoxDecoration(
+                  color: AppTheme.surface,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusLG),
+                  boxShadow: AppTheme.shadowLG,
                 ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a brand';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _colorwayController,
-                decoration: const InputDecoration(
-                  labelText: 'Colorway *',
-                  hintText: 'e.g., Cherry Red, Ocean Blue',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
-                  ),
-                ),
-                validator: (value) {
-                  if (value == null || value.trim().isEmpty) {
-                    return 'Please enter a colorway';
-                  }
-                  return null;
-                },
-              ),
-              const SizedBox(height: 16),
-              TextFormField(
-                controller: _dyeLotController,
-                decoration: const InputDecoration(
-                  labelText: 'Dye Lot (optional)',
-                  hintText: 'e.g., 12345',
-                  border: OutlineInputBorder(
-                    borderRadius: BorderRadius.all(Radius.circular(12)),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
-              Row(
-                children: [
-                  Expanded(
-                    flex: 2,
-                    child: TextFormField(
-                      controller: _quantityController,
-                      decoration: const InputDecoration(
-                        labelText: 'Quantity *',
-                        hintText: 'Number of skeins',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
-                      ),
-                      keyboardType: TextInputType.number,
-                      validator: (value) {
-                        if (value == null || value.trim().isEmpty) {
-                          return 'Required';
-                        }
-                        if (double.tryParse(value) == null) {
-                          return 'Enter a number';
-                        }
-                        return null;
-                      },
+                padding: const EdgeInsets.all(AppTheme.spacingLG),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Icon(
+                      Icons.inventory_2_outlined,
+                      color: AppTheme.primary,
                     ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    flex: 3,
-                    child: DropdownButtonFormField<String>(
-                      initialValue: _selectedWeight,
-                      decoration: const InputDecoration(
-                        labelText: 'Weight *',
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.all(Radius.circular(12)),
-                        ),
+                    const SizedBox(width: AppTheme.spacingMD),
+                    Expanded(
+                      child: Text(
+                        'Quick capture is enough for beta: add a photo if helpful, then brand/name, weight, and quantity. Colorway and dye lot can wait.',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              color: AppTheme.textSecondary,
+                            ),
                       ),
-                      items: _weightOptions.map((weight) {
-                        return DropdownMenuItem(
-                          value: weight,
-                          child: Text(weight),
-                        );
-                      }).toList(),
-                      onChanged: (value) {
-                        if (value != null) {
-                          setState(() => _selectedWeight = value);
-                        }
-                      },
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
               const SizedBox(height: 16),
               ImagePickerWidget(
@@ -306,13 +248,144 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
                     message: 'Uploading image...',
                   ),
                 ),
-              const SizedBox(height: 32),
-              ElevatedButton(
-                onPressed: _isLoading ? null : _saveYarn,
-                style: ElevatedButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(vertical: 16),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _brandController,
+                decoration: const InputDecoration(
+                  labelText: 'Yarn name or brand *',
+                  hintText: 'e.g., Red Heart Super Saver',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
                 ),
-                child: _isLoading
+                validator: (value) {
+                  if (value == null || value.trim().isEmpty) {
+                    return 'Please enter a brand';
+                  }
+                  return null;
+                },
+              ),
+              const SizedBox(height: 16),
+              TextFormField(
+                controller: _colorwayController,
+                decoration: const InputDecoration(
+                  labelText: 'Colorway',
+                  hintText: 'Optional, e.g., Cherry Red',
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.all(Radius.circular(12)),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 16),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  final useStackedControls =
+                      MediaQuery.textScalerOf(context).scale(1) >= 1.6 ||
+                          constraints.maxWidth < 420;
+                  final quantityControls = Row(
+                    children: [
+                      IconButton.filledTonal(
+                        onPressed: () => setState(() => _adjustQuantity(-1)),
+                        icon: const Icon(Icons.remove),
+                        tooltip: 'Decrease quantity',
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextFormField(
+                          controller: _quantityController,
+                          decoration: const InputDecoration(
+                            labelText: 'Quantity *',
+                            hintText: 'Number of skeins',
+                            border: OutlineInputBorder(
+                              borderRadius:
+                                  BorderRadius.all(Radius.circular(12)),
+                            ),
+                          ),
+                          keyboardType: TextInputType.number,
+                          validator: (value) {
+                            if (value == null || value.trim().isEmpty) {
+                              return 'Required';
+                            }
+                            if (double.tryParse(value) == null) {
+                              return 'Enter a number';
+                            }
+                            return null;
+                          },
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton.filledTonal(
+                        onPressed: () => setState(() => _adjustQuantity(1)),
+                        icon: const Icon(Icons.add),
+                        tooltip: 'Increase quantity',
+                      ),
+                    ],
+                  );
+                  final weightDropdown = DropdownButtonFormField<String>(
+                    initialValue: _selectedWeight,
+                    decoration: const InputDecoration(
+                      labelText: 'Weight *',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                    items: _weightOptions.map((weight) {
+                      return DropdownMenuItem(
+                        value: weight,
+                        child: Text(weight),
+                      );
+                    }).toList(),
+                    onChanged: (value) {
+                      if (value != null) {
+                        setState(() => _selectedWeight = value);
+                      }
+                    },
+                  );
+
+                  if (useStackedControls) {
+                    return Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        quantityControls,
+                        const SizedBox(height: 16),
+                        weightDropdown,
+                      ],
+                    );
+                  }
+
+                  return Row(
+                    children: [
+                      Expanded(flex: 3, child: quantityControls),
+                      const SizedBox(width: 16),
+                      Expanded(flex: 2, child: weightDropdown),
+                    ],
+                  );
+                },
+              ),
+              const SizedBox(height: 16),
+              ExpansionTile(
+                tilePadding: EdgeInsets.zero,
+                title: const Text('More details'),
+                children: [
+                  TextFormField(
+                    controller: _dyeLotController,
+                    decoration: const InputDecoration(
+                      labelText: 'Dye Lot',
+                      hintText: 'Optional',
+                      border: OutlineInputBorder(
+                        borderRadius: BorderRadius.all(Radius.circular(12)),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 32),
+              ElevatedButton.icon(
+                onPressed: _isLoading ? null : _saveYarn,
+                icon: _isLoading
+                    ? const SizedBox.shrink()
+                    : const Icon(Icons.add),
+                label: _isLoading
                     ? const SizedBox(
                         height: 20,
                         width: 20,
@@ -322,7 +395,10 @@ class _AddYarnSheetState extends ConsumerState<AddYarnSheet> {
                               AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
-                    : const Text('Add to Stash'),
+                    : const Text('Add to stash'),
+                style: ElevatedButton.styleFrom(
+                  minimumSize: const Size.fromHeight(52),
+                ),
               ),
             ],
           ),

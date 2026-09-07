@@ -1,5 +1,5 @@
 name: crochet_tool
-description: An offline-first, AI-powered companion for fiber artists.
+description: An offline-first project, pattern, and yarn companion for fiber artists.
 publish_to: 'none'
 version: 1.0.0+1
 
@@ -24,6 +24,7 @@ dependencies:
   sqlite3: ^2.4.0 
   path_provider: ^2.1.2
   path: ^1.9.0
+  shared_preferences: ^2.2.3
   uuid: ^4.3.3
 
   # --- UI & Aesthetics ---
@@ -41,8 +42,7 @@ dependencies:
   # --- AI & Hardware Integration ---
   # For the "Stitch Counter" and Voice Control
   camera: ^0.11.0
-  tflite_flutter: ^0.10.4 # Run the YOLOv8/EfficientDet model on-device
-  speech_to_text: ^6.6.0 # Hands-free voice commands
+  speech_to_text: ^7.4.0 # Hands-free voice commands
   permission_handler: ^11.3.0
   image_picker: ^1.0.7
   file_picker: ^10.3.8
@@ -54,6 +54,7 @@ dependencies:
   
   # --- JSON Serialization ---
   json_annotation: ^4.9.0
+  freezed_annotation: ^2.4.1
 
 dev_dependencies:
   flutter_test:
@@ -66,7 +67,6 @@ dev_dependencies:
   riverpod_generator: ^2.4.0
   custom_lint: ^0.6.2
   riverpod_lint: ^2.3.10
-  freezed_annotation: ^2.4.1
 
   # Code generation packages (also need freezed)
   freezed: ^2.4.7

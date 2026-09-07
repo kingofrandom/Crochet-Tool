@@ -21,8 +21,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = ref.watch(currentUserProvider);
-    final userId = currentUser?.id ?? 'temp-user-id';
+    final userId = ref.watch(effectiveUserIdProvider);
     final queueAsync = ref.watch(queueProvider(userId));
 
     return Scaffold(
@@ -70,13 +69,14 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                   Icon(
                     Icons.queue_music_outlined,
                     size: 80,
-                    color: AppTheme.textDarkCharcoal.withOpacity(0.5),
+                    color: AppTheme.textDarkCharcoal.withValues(alpha: 0.5),
                   ),
                   const SizedBox(height: 24),
                   Text(
                     'Your queue is empty',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppTheme.textDarkCharcoal.withOpacity(0.7),
+                          color:
+                              AppTheme.textDarkCharcoal.withValues(alpha: 0.7),
                         ),
                   ),
                   const SizedBox(height: 8),
@@ -85,7 +85,8 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                     child: Text(
                       'Queue patterns and projects you want to work on next',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.textDarkCharcoal.withOpacity(0.6),
+                            color: AppTheme.textDarkCharcoal
+                                .withValues(alpha: 0.6),
                           ),
                       textAlign: TextAlign.center,
                     ),
@@ -110,10 +111,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
 
           return ReorderableListView(
             padding: const EdgeInsets.all(16),
-            onReorder: (oldIndex, newIndex) {
-              if (oldIndex < newIndex) {
-                newIndex -= 1;
-              }
+            onReorderItem: (oldIndex, newIndex) {
               final reorderedItems = List<QueueItem>.from(filteredItems);
               final item = reorderedItems.removeAt(oldIndex);
               reorderedItems.insert(newIndex, item);
@@ -160,6 +158,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
   }
 
   void _showAddToQueueDialog(BuildContext context, WidgetRef ref) {
+    final userId = ref.read(effectiveUserIdProvider);
     String selectedType = 'project';
     String? selectedItemId;
     String? selectedItemTitle;
@@ -197,8 +196,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                 const SizedBox(height: 16),
                 if (selectedType == 'project')
                   FutureBuilder(
-                    future:
-                        ref.read(projectListProvider('temp-user-id').future),
+                    future: ref.read(projectListProvider(userId).future),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
                         return const CircularProgressIndicator();
@@ -227,8 +225,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                   )
                 else
                   FutureBuilder(
-                    future:
-                        ref.read(patternListProvider('temp-user-id').future),
+                    future: ref.read(patternListProvider(userId).future),
                     builder: (context, snapshot) {
                       if (!snapshot.hasData) {
                         return const CircularProgressIndicator();
@@ -267,8 +264,6 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
               onPressed: selectedItemId == null
                   ? null
                   : () async {
-                      final currentUser = ref.read(currentUserProvider);
-                      final userId = currentUser?.id ?? 'temp-user-id';
                       final repo = ref.read(queueRepositoryProvider);
                       if (!repo.isAvailable) {
                         Navigator.of(dialogContext).pop();
@@ -285,6 +280,7 @@ class _QueueScreenState extends ConsumerState<QueueScreen> {
                         createdAt: DateTime.now(),
                       );
                       repo.addQueueItem(newItem);
+                      if (!dialogContext.mounted) return;
                       Navigator.of(dialogContext).pop();
                     },
               child: const Text('Add'),
@@ -317,7 +313,7 @@ class _QueueItemCard extends StatelessWidget {
       ),
       child: ListTile(
         leading: CircleAvatar(
-          backgroundColor: AppTheme.primarySageGreen.withOpacity(0.2),
+          backgroundColor: AppTheme.primarySageGreen.withValues(alpha: 0.2),
           child: Text(
             '${item.position + 1}',
             style: const TextStyle(
@@ -330,7 +326,7 @@ class _QueueItemCard extends StatelessWidget {
         subtitle: Text(
           item.itemType.toUpperCase(),
           style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                color: AppTheme.textDarkCharcoal.withOpacity(0.6),
+                color: AppTheme.textDarkCharcoal.withValues(alpha: 0.6),
               ),
         ),
         trailing: IconButton(

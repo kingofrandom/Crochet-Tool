@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:crochet_tool/core/theme/app_theme.dart';
+import 'package:crochet_tool/presentation/helpers/beta_safe_error_message.dart';
+import 'package:crochet_tool/presentation/providers/auth_provider.dart';
 
 class SignupScreen extends ConsumerStatefulWidget {
   const SignupScreen({super.key});
@@ -36,15 +38,29 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
       });
 
       try {
-        // TODO: Implement signup with Supabase
-        // For now, just navigate to home
+        await ref.read(authControllerProvider.notifier).signUpWithEmail(
+              _emailController.text.trim(),
+              _passwordController.text,
+            );
+        final authState = ref.read(authControllerProvider);
+        if (authState.hasError) {
+          throw authState.error!;
+        }
         if (mounted) {
-          context.go('/');
+          context.go('/beta');
         }
       } catch (e) {
         if (mounted) {
           ScaffoldMessenger.of(context).showSnackBar(
-            SnackBar(content: Text('Signup failed: $e')),
+            SnackBar(
+              content: Text(
+                betaSafeErrorMessage(
+                  e,
+                  fallback:
+                      'Email sign-up is unavailable right now. Continue in demo mode or try again later.',
+                ),
+              ),
+            ),
           );
         }
       } finally {
@@ -84,7 +100,7 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                   Column(
                     children: [
                       Text(
-                        'Crochet Companion',
+                        'My Stitch Addiction',
                         textAlign: TextAlign.center,
                         style: Theme.of(context).textTheme.displayLarge,
                       ),
@@ -196,7 +212,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               ),
                               onPressed: () {
                                 setState(() {
-                                  _obscureConfirmPassword = !_obscureConfirmPassword;
+                                  _obscureConfirmPassword =
+                                      !_obscureConfirmPassword;
                                 });
                               },
                             ),
@@ -221,7 +238,8 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               begin: Alignment.topLeft,
                               end: Alignment.bottomRight,
                             ),
-                            borderRadius: BorderRadius.circular(AppTheme.radiusMD),
+                            borderRadius:
+                                BorderRadius.circular(AppTheme.radiusMD),
                             boxShadow: AppTheme.shadowMD,
                           ),
                           child: ElevatedButton(
@@ -258,18 +276,26 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                         const SizedBox(height: AppTheme.spacingXL),
                         // Sign In Link
                         TextButton(
-                          onPressed: _isLoading ? null : () => context.go('/login'),
+                          onPressed:
+                              _isLoading ? null : () => context.go('/login'),
                           child: RichText(
                             textAlign: TextAlign.center,
                             text: TextSpan(
-                              style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodySmall
+                                  ?.copyWith(
                                     color: AppTheme.textSecondary,
                                   ),
                               children: [
-                                const TextSpan(text: 'Already have an account? '),
+                                const TextSpan(
+                                    text: 'Already have an account? '),
                                 TextSpan(
                                   text: 'Sign In',
-                                  style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .bodySmall
+                                      ?.copyWith(
                                         color: AppTheme.primary,
                                         fontWeight: FontWeight.w600,
                                       ),
@@ -277,6 +303,18 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
                               ],
                             ),
                           ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: _isLoading
+                              ? null
+                              : () {
+                                  ref
+                                      .read(demoModeEnabledProvider.notifier)
+                                      .state = true;
+                                  context.go('/beta');
+                                },
+                          icon: const Icon(Icons.lock_open_outlined),
+                          label: const Text('Continue in demo mode'),
                         ),
                       ],
                     ),
@@ -290,4 +328,3 @@ class _SignupScreenState extends ConsumerState<SignupScreen> {
     );
   }
 }
-

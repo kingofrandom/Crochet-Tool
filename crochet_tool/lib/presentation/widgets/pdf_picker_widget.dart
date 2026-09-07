@@ -52,7 +52,7 @@ class PdfPickerWidget extends StatelessWidget {
           color: AppTheme.surfaceWarmCream,
           borderRadius: BorderRadius.circular(12),
           border: Border.all(
-            color: AppTheme.textDarkCharcoal.withOpacity(0.2),
+            color: AppTheme.textDarkCharcoal.withValues(alpha: 0.2),
           ),
         ),
         child: hasFile
@@ -89,7 +89,7 @@ class PdfPickerWidget extends StatelessWidget {
                     right: 8,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.black.withOpacity(0.5),
+                        color: Colors.black.withValues(alpha: 0.5),
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
@@ -103,7 +103,7 @@ class PdfPickerWidget extends StatelessWidget {
                     left: 8,
                     child: Container(
                       decoration: BoxDecoration(
-                        color: Colors.red.withOpacity(0.7),
+                        color: Colors.red.withValues(alpha: 0.7),
                         shape: BoxShape.circle,
                       ),
                       child: IconButton(
@@ -120,13 +120,14 @@ class PdfPickerWidget extends StatelessWidget {
                   Icon(
                     Icons.picture_as_pdf_outlined,
                     size: 48,
-                    color: AppTheme.textDarkCharcoal.withOpacity(0.5),
+                    color: AppTheme.textDarkCharcoal.withValues(alpha: 0.5),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     'Tap to select PDF',
                     style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                          color: AppTheme.textDarkCharcoal.withOpacity(0.7),
+                          color:
+                              AppTheme.textDarkCharcoal.withValues(alpha: 0.7),
                         ),
                   ),
                 ],

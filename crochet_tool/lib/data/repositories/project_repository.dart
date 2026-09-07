@@ -14,7 +14,7 @@ class ProjectRepository {
       return Stream.value([]);
     }
     return _db
-        .watch('SELECT * FROM projects WHERE user_id = "$userId"')
+        .watch("SELECT * FROM projects WHERE user_id = '$userId'")
         .map((rows) => rows
             .map((row) => Project.fromJson({
                   ...row,
@@ -30,7 +30,7 @@ class ProjectRepository {
       return Stream.value(null);
     }
     return _db
-        .watch('SELECT * FROM projects WHERE id = "$projectId"')
+        .watch("SELECT * FROM projects WHERE id = '$projectId'")
         .map((rows) => rows.isEmpty
             ? null
             : Project.fromJson({

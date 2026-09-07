@@ -14,7 +14,7 @@ class ShoppingListRepository {
       return Stream.value([]);
     }
     return _db
-        .watch('SELECT * FROM shopping_list WHERE user_id = "$userId" ORDER BY is_completed ASC, created_at DESC')
+        .watch("SELECT * FROM shopping_list WHERE user_id = '$userId' ORDER BY is_completed ASC, created_at DESC")
         .map((rows) => rows.map((row) => ShoppingItem.fromJson(row)).toList());
   }
 
@@ -80,4 +80,3 @@ class ShoppingListRepository {
     await _db.execute('DELETE FROM shopping_list WHERE id = ?', [id]);
   }
 }
-

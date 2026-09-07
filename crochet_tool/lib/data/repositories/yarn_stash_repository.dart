@@ -14,7 +14,7 @@ class YarnStashRepository {
       return Stream.value([]); // Return empty stream on web
     }
     return _db
-        .watch('SELECT * FROM yarn_stash WHERE user_id = "$userId"')
+        .watch("SELECT * FROM yarn_stash WHERE user_id = '$userId'")
         .map((rows) => rows.map((row) => YarnStash.fromJson(row)).toList());
   }
 

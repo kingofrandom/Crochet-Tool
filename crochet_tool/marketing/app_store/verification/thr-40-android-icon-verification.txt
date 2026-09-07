@@ -1,0 +1,40 @@
+THR-40 Android launcher icon verification
+
+Date: 2026-06-21 America/Chicago
+Checkout: /Users/jason/Library/CloudStorage/OneDrive-ThreefoldSolutions/created_content/yarn-barf/Crochet-Tool/crochet_tool
+
+Build environment setup performed this heartbeat:
+- Installed Homebrew openjdk@17 and used JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home.
+- Installed android-commandlinetools to provide sdkmanager.
+- Accepted Android SDK licenses into /opt/homebrew/Caskroom/android-platform-tools/37.0.0.
+- Installed Android SDK packages required by Gradle/emulator: NDK 28.2.13676358, NDK 27.0.12077973, Build-Tools 35.0.0, Android platforms 33/34/35/36, CMake 3.22.1, emulator, and Android 35 Google APIs ARM64 system image.
+
+Source change needed for build health:
+- pubspec.yaml: speech_to_text constraint changed from ^6.6.0 to ^7.4.0.
+- pubspec.lock: speech_to_text resolved from 6.6.2 to 7.4.0; speech_to_text_platform_interface resolved from 2.3.0 to 2.4.0; speech_to_text_windows 1.0.1 added; old speech_to_text_macos/pedantic transitive entries removed.
+- Reason: speech_to_text 6.6.2 Android Kotlin code referenced removed Flutter v1 embedding Registrar APIs and failed compile under Flutter 3.44.0.
+
+Commands/results:
+- JAVA_HOME=/opt/homebrew/opt/openjdk@17/libexec/openjdk.jdk/Contents/Home PATH="/opt/homebrew/opt/openjdk@17/bin:$PATH" flutter build apk --debug
+  Result: pass; built build/app/outputs/flutter-apk/app-debug.apk.
+- APK SHA-256: da5f29c8771ad16c03753bcef35848d29632934d2f212312d9f4d9a61b35a38b
+- APK size: 178M
+- aapt badging package: com.yarnbarf.app
+- aapt badging versionName: 1.0.0
+- aapt badging label: My Stitch Addiction
+- aapt badging launcher icons:
+  - mdpi: res/mipmap-mdpi-v4/ic_launcher.png, 48x48
+  - hdpi: res/mipmap-hdpi-v4/ic_launcher.png, 72x72
+  - xhdpi: res/mipmap-xhdpi-v4/ic_launcher.png, 96x96
+  - xxhdpi: res/mipmap-xxhdpi-v4/ic_launcher.png, 144x144
+  - xxxhdpi: res/mipmap-xxxhdpi-v4/ic_launcher.png, 192x192
+- Emulator: temporary Android 15 / API 35 ARM64 Google APIs AVD, emulator-5580.
+- adb install result: Success.
+- resolved activity: com.yarnbarf.app/.MainActivity.
+- dumpsys package: installed=true, primaryCpuAbi=arm64-v8a, versionName=1.0.0, targetSdk=36.
+- Screenshot: thr-40-android-home.png, 1080x2400, shows My Stitch Addiction launcher icon rendered on Android home screen after install.
+
+Notes:
+- App identity remains com.yarnbarf.app per company/CTO guardrail.
+- Display label remains My Stitch Addiction.
+- No signing credentials, distribution certificates, secrets, or private tokens were touched.

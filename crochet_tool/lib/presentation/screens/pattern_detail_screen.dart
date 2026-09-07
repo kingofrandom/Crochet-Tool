@@ -3,11 +3,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:crochet_tool/core/theme/app_theme.dart';
+import 'package:crochet_tool/data/repositories/counter_repository.dart';
+import 'package:crochet_tool/data/repositories/project_repository.dart';
+import 'package:crochet_tool/domain/entities/counter.dart';
+import 'package:crochet_tool/domain/entities/project.dart';
 import 'package:crochet_tool/domain/entities/pattern.dart';
-import 'package:crochet_tool/domain/entities/queue_item.dart';
 import 'package:crochet_tool/presentation/providers/pattern_provider.dart';
-import 'package:crochet_tool/presentation/providers/queue_provider.dart';
 import 'package:crochet_tool/presentation/providers/auth_provider.dart';
+import 'package:crochet_tool/presentation/providers/database_provider.dart';
 import 'package:uuid/uuid.dart';
 
 class PatternDetailScreen extends ConsumerWidget {
@@ -125,16 +128,10 @@ class PatternDetailScreen extends ConsumerWidget {
                     ),
                     child: ListTile(
                       leading: const Icon(Icons.link),
-                      title: const Text('Pattern Link'),
+                      title: const Text('Source link'),
                       subtitle: Text(
                         pattern.patternUrl!,
-                        style: const TextStyle(
-                          decoration: TextDecoration.underline,
-                        ),
                       ),
-                      onTap: () {
-                        // TODO: Open URL
-                      },
                     ),
                   ),
                 const SizedBox(height: 16),
@@ -163,23 +160,57 @@ class PatternDetailScreen extends ConsumerWidget {
                   const SizedBox(height: 16),
                 ],
 
-                // Actions
-                Row(
-                  children: [
-                    Expanded(
-                      child: ElevatedButton.icon(
-                        onPressed: () => _addToQueue(context, ref, pattern),
-                        icon: const Icon(Icons.queue),
-                        label: const Text('Add to Queue'),
-                        style: ElevatedButton.styleFrom(
-                          padding: const EdgeInsets.symmetric(vertical: 16),
-                          shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(24),
-                          ),
+                Card(
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Padding(
+                    padding: const EdgeInsets.all(16),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Making Mode',
+                          style:
+                              Theme.of(context).textTheme.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                         ),
-                      ),
+                        const SizedBox(height: 8),
+                        Text(
+                          pattern.patternFilePath?.isNotEmpty == true
+                              ? 'This pattern has a local PDF attached and can seed a project with making mode ready.'
+                              : 'This pattern is saved for beta use, but no local PDF is attached yet. You can still start a project and track notes/counters.',
+                          style: Theme.of(context).textTheme.bodyMedium,
+                        ),
+                      ],
                     ),
-                  ],
+                  ),
+                ),
+                const SizedBox(height: 16),
+
+                SizedBox(
+                  width: double.infinity,
+                  child: ElevatedButton.icon(
+                    onPressed: () => _startProject(context, ref, pattern),
+                    icon: const Icon(Icons.play_circle_outline),
+                    label: const Text('Start active project'),
+                    style: ElevatedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(56),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 12),
+                SizedBox(
+                  width: double.infinity,
+                  child: OutlinedButton.icon(
+                    onPressed: () => context.go('/tabs?tab=4'),
+                    icon: const Icon(Icons.more_horiz),
+                    label: const Text('More beta utilities'),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size.fromHeight(52),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -227,35 +258,61 @@ class PatternDetailScreen extends ConsumerWidget {
     );
   }
 
-  void _addToQueue(BuildContext context, WidgetRef ref, Pattern pattern) {
-    final currentUser = ref.read(currentUserProvider);
-    final userId = currentUser?.id ?? 'temp-user-id';
-    final queueRepo = ref.read(queueRepositoryProvider);
-    if (!queueRepo.isAvailable) {
+  Future<void> _startProject(
+    BuildContext context,
+    WidgetRef ref,
+    Pattern pattern,
+  ) async {
+    final db = ref.read(databaseProvider);
+    if (db == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Queue not available')),
+        const SnackBar(
+          content: Text('Projects are only available in the mobile app beta.'),
+        ),
       );
       return;
     }
 
-    queueRepo.getNextPosition(userId).then((nextPosition) {
-      final queueItem = QueueItem(
-        id: const Uuid().v4(),
-        userId: userId,
-        itemType: 'pattern',
-        itemId: pattern.id,
-        itemTitle: pattern.title,
-        position: nextPosition,
-        createdAt: DateTime.now(),
-      );
-      queueRepo.addQueueItem(queueItem);
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Added to queue'),
-          backgroundColor: AppTheme.primarySageGreen,
+    const uuid = Uuid();
+    final projectId = uuid.v4();
+    final project = Project(
+      id: projectId,
+      userId: ref.read(effectiveUserIdProvider),
+      title: pattern.title,
+      status: 'wip',
+      patternPdfPath: pattern.patternFilePath,
+      startedAt: DateTime.now(),
+      patternName: pattern.title,
+      patternDesigner: pattern.designer,
+      difficulty: pattern.difficulty,
+      notes: pattern.notes,
+    );
+
+    await ProjectRepository(db).addProject(project);
+    await CounterRepository(db).addCounter(
+      Counter(
+        id: uuid.v4(),
+        projectId: projectId,
+        label: 'Rows / rounds',
+        currentCount: 0,
+      ),
+    );
+
+    if (!context.mounted) {
+      return;
+    }
+
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          pattern.patternFilePath?.isNotEmpty == true
+              ? 'Project created with a row counter. Making mode is ready.'
+              : 'Project created with a row counter. Add a PDF later if you want full making mode.',
         ),
-      );
-    });
+        backgroundColor: AppTheme.primarySageGreen,
+      ),
+    );
+    context.push('/projects/${project.id}');
   }
 }
 
@@ -283,7 +340,7 @@ class _DetailChip extends StatelessWidget {
           Text(
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: AppTheme.textDarkCharcoal.withOpacity(0.6),
+                  color: AppTheme.textDarkCharcoal.withValues(alpha: 0.6),
                 ),
           ),
           Text(
@@ -295,7 +352,8 @@ class _DetailChip extends StatelessWidget {
           ),
         ],
       ),
-      backgroundColor: (color ?? AppTheme.primarySageGreen).withOpacity(0.1),
+      backgroundColor:
+          (color ?? AppTheme.primarySageGreen).withValues(alpha: 0.1),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
     );
   }

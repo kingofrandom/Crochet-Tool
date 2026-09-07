@@ -15,7 +15,7 @@ class FileUploadRepository {
     }
     return _db
         .watch(
-            'SELECT * FROM file_uploads WHERE user_id = "$userId" AND status IN ("pending", "uploading") ORDER BY created_at ASC')
+            "SELECT * FROM file_uploads WHERE user_id = '$userId' AND status IN ('pending', 'uploading') ORDER BY created_at ASC")
         .map((rows) => rows.map((row) => FileUpload.fromJson(row)).toList());
   }
 

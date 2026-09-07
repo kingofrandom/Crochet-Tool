@@ -98,8 +98,7 @@ class _PatternEditScreenState extends ConsumerState<PatternEditScreen> {
         });
         try {
           final uploadService = ref.read(uploadServiceProvider);
-          final currentUser = ref.read(currentUserProvider);
-          final userId = currentUser?.id ?? 'temp-user-id';
+          final userId = ref.read(effectiveUserIdProvider);
 
           final file = File(_selectedImagePath!);
           photoUrl = await uploadService.uploadFileWithQueue(
@@ -131,17 +130,15 @@ class _PatternEditScreenState extends ConsumerState<PatternEditScreen> {
         } catch (e) {
           if (mounted) {
             ScaffoldMessenger.of(context).showSnackBar(
-              SnackBar(
-                content: Text('Error uploading image: $e'),
-                backgroundColor: Colors.red,
+              const SnackBar(
+                content: Text(
+                  'Photo upload is unavailable in this beta build. Saved pattern changes without the new photo.',
+                ),
+                backgroundColor: Colors.orange,
               ),
             );
           }
-          setState(() {
-            _isLoading = false;
-            _isUploading = false;
-          });
-          return;
+          photoUrl = _currentPhotoUrl;
         } finally {
           setState(() {
             _isUploading = false;
@@ -297,6 +294,7 @@ class _PatternEditScreenState extends ConsumerState<PatternEditScreen> {
                 items: const [
                   DropdownMenuItem(
                       value: 'amigurumi', child: Text('Amigurumi')),
+                  DropdownMenuItem(value: 'bag', child: Text('Bag')),
                   DropdownMenuItem(value: 'blanket', child: Text('Blanket')),
                   DropdownMenuItem(value: 'garment', child: Text('Garment')),
                   DropdownMenuItem(

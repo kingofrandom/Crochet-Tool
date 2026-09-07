@@ -86,8 +86,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final currentUser = ref.watch(currentUserProvider);
-    final userId = currentUser?.id ?? 'temp-user-id';
+    final userId = ref.watch(effectiveUserIdProvider);
     final shoppingListAsync = ref.watch(shoppingListProvider(userId));
 
     return Scaffold(
@@ -210,13 +209,14 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                   Icon(
                     Icons.shopping_cart_outlined,
                     size: 80,
-                    color: AppTheme.textDarkCharcoal.withOpacity(0.5),
+                    color: AppTheme.textDarkCharcoal.withValues(alpha: 0.5),
                   ),
                   const SizedBox(height: 24),
                   Text(
                     'No items in your shopping list',
                     style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                          color: AppTheme.textDarkCharcoal.withOpacity(0.7),
+                          color:
+                              AppTheme.textDarkCharcoal.withValues(alpha: 0.7),
                         ),
                   ),
                   const SizedBox(height: 8),
@@ -225,7 +225,8 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                     child: Text(
                       'Track materials you need to purchase for your projects',
                       style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                            color: AppTheme.textDarkCharcoal.withOpacity(0.6),
+                            color: AppTheme.textDarkCharcoal
+                                .withValues(alpha: 0.6),
                           ),
                       textAlign: TextAlign.center,
                     ),
@@ -269,7 +270,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
                   'Completed',
                   style: Theme.of(context).textTheme.titleLarge?.copyWith(
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textDarkCharcoal.withOpacity(0.6),
+                        color: AppTheme.textDarkCharcoal.withValues(alpha: 0.6),
                       ),
                 ),
                 const SizedBox(height: 12),
@@ -314,6 +315,7 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
   }
 
   void _showAddDialog(BuildContext context, WidgetRef ref) {
+    final userId = ref.read(effectiveUserIdProvider);
     final itemNameController = TextEditingController();
     final quantityController = TextEditingController();
     final notesController = TextEditingController();
@@ -384,8 +386,6 @@ class _ShoppingListScreenState extends ConsumerState<ShoppingListScreen> {
               if (itemNameController.text.trim().isEmpty) {
                 return;
               }
-              final currentUser = ref.read(currentUserProvider);
-              final userId = currentUser?.id ?? 'temp-user-id';
               final newItem = ShoppingItem(
                 id: const Uuid().v4(),
                 userId: userId,
@@ -549,7 +549,7 @@ class _ShoppingItemCard extends StatelessWidget {
                 ? TextDecoration.lineThrough
                 : TextDecoration.none,
             color: item.isCompleted
-                ? AppTheme.textDarkCharcoal.withOpacity(0.5)
+                ? AppTheme.textDarkCharcoal.withValues(alpha: 0.5)
                 : AppTheme.textDarkCharcoal,
           ),
         ),
@@ -582,7 +582,7 @@ class _ShoppingItemCard extends StatelessWidget {
               ),
         selected: isSelectionMode && isSelected,
         selectedTileColor: isSelectionMode && isSelected
-            ? AppTheme.primarySageGreen.withOpacity(0.1)
+            ? AppTheme.primarySageGreen.withValues(alpha: 0.1)
             : null,
       ),
     );

@@ -1,24 +1,59 @@
 import 'package:flutter/foundation.dart' show debugPrint;
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-// Supabase project credentials
-// Project URL extracted from JWT token ref: hpccyiiluvpfonurpahw
-const String supabaseUrl = 'https://hpccyiiluvpfonurpahw.supabase.co';
-const String supabaseAnonKey =
-    'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhwY2N5aWlsdXZwZm9udXJwYWh3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NjQxMjM0NTIsImV4cCI6MjA3OTY5OTQ1Mn0._kWy53gYDuOf63UoDPgEUqXmDBUdzxbNNFRaM9X_Id4';
+const String supabaseUrl = String.fromEnvironment('SUPABASE_URL');
+const String supabaseAnonKey = String.fromEnvironment('SUPABASE_ANON_KEY');
 
-late final SupabaseClient supabase;
+class SupabaseBootstrapState {
+  const SupabaseBootstrapState({
+    required this.isConfigured,
+    required this.isInitialized,
+    this.message,
+  });
+
+  final bool isConfigured;
+  final bool isInitialized;
+  final String? message;
+}
+
+SupabaseClient? _supabaseClient;
+
+SupabaseBootstrapState _bootstrapState = const SupabaseBootstrapState(
+  isConfigured: false,
+  isInitialized: false,
+  message: 'Supabase has not been initialized yet.',
+);
+
+SupabaseClient get supabase {
+  final client = _supabaseClient;
+  if (client == null) {
+    throw StateError(
+      'Supabase is unavailable. Provide SUPABASE_URL and SUPABASE_ANON_KEY or use demo mode.',
+    );
+  }
+  return client;
+}
+
+SupabaseClient? get maybeSupabase => _supabaseClient;
+
+SupabaseBootstrapState get supabaseBootstrapState => _bootstrapState;
+
+bool get isSupabaseConfigured =>
+    supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
 
 /// Initialize the Supabase client.
-Future<void> initializeSupabase() async {
-  // Check if credentials are still placeholders
-  if (supabaseUrl.contains('placeholder') ||
-      supabaseAnonKey.contains('placeholder')) {
-    debugPrint('⚠️  WARNING: Using placeholder Supabase credentials.');
-    debugPrint(
-        '⚠️  Auth and storage features will not work until you set real credentials.');
-    debugPrint(
-        '⚠️  Update lib/core/supabase/supabase.dart with your Supabase URL and key.');
+Future<SupabaseBootstrapState> initializeSupabase() async {
+  if (!isSupabaseConfigured) {
+    const message =
+        'Supabase credentials are not configured. Email auth and cloud sync stay disabled until '
+        'SUPABASE_URL and SUPABASE_ANON_KEY are passed via --dart-define.';
+    _bootstrapState = const SupabaseBootstrapState(
+      isConfigured: false,
+      isInitialized: false,
+      message: message,
+    );
+    debugPrint('Supabase warning: $message');
+    return _bootstrapState;
   }
 
   try {
@@ -26,17 +61,22 @@ Future<void> initializeSupabase() async {
       url: supabaseUrl,
       anonKey: supabaseAnonKey,
     );
-    supabase = Supabase.instance.client;
-    debugPrint('✅ Supabase initialized successfully');
+    _supabaseClient = Supabase.instance.client;
+    _bootstrapState = const SupabaseBootstrapState(
+      isConfigured: true,
+      isInitialized: true,
+      message: 'Supabase initialized successfully.',
+    );
+    debugPrint('Supabase initialized successfully');
+    return _bootstrapState;
   } catch (e) {
-    debugPrint('❌ Supabase initialization error: $e');
-    // Even if initialization fails, try to get the instance
-    // This prevents LateInitializationError
-    try {
-      supabase = Supabase.instance.client;
-    } catch (_) {
-      // If that also fails, we'll need to handle it in providers
-      rethrow;
-    }
+    debugPrint('Supabase initialization error: $e');
+    _supabaseClient = null;
+    _bootstrapState = SupabaseBootstrapState(
+      isConfigured: true,
+      isInitialized: false,
+      message: 'Supabase initialization failed: $e',
+    );
+    return _bootstrapState;
   }
 }

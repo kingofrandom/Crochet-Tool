@@ -7,9 +7,6 @@ import 'package:crochet_tool/presentation/providers/database_provider.dart';
 import 'package:crochet_tool/presentation/providers/yarn_stash_provider.dart';
 import 'package:crochet_tool/presentation/providers/auth_provider.dart';
 
-// Temporary helper - will be replaced with proper auth
-const String tempUserId = 'temp-user-id';
-
 class YarnEditScreen extends ConsumerStatefulWidget {
   final String yarnId;
 
@@ -33,7 +30,7 @@ class _YarnEditScreenState extends ConsumerState<YarnEditScreen> {
   late final TextEditingController _purchasePriceController;
   late final TextEditingController _yardageController;
   late final TextEditingController _fiberContentController;
-  
+
   String _selectedWeight = 'Worsted';
   bool _isLoading = false;
   String? _selectedImagePath;
@@ -66,10 +63,10 @@ class _YarnEditScreenState extends ConsumerState<YarnEditScreen> {
   }
 
   Future<void> _loadYarnData() async {
-    final userId = ref.read(currentUserProvider)?.id ?? tempUserId;
+    final userId = ref.read(effectiveUserIdProvider);
     final yarnStashList = await ref.read(yarnStashListProvider(userId).future);
     final yarn = yarnStashList.firstWhere((y) => y.id == widget.yarnId);
-    
+
     setState(() {
       _brandController.text = yarn.brand;
       _colorwayController.text = yarn.colorway;
@@ -107,21 +104,25 @@ class _YarnEditScreenState extends ConsumerState<YarnEditScreen> {
     setState(() => _isLoading = true);
 
     try {
-      final userId = ref.read(currentUserProvider)?.id ?? tempUserId;
-      final yarnStashList = await ref.read(yarnStashListProvider(userId).future);
-      final existingYarn = yarnStashList.firstWhere((y) => y.id == widget.yarnId);
-      
+      final userId = ref.read(effectiveUserIdProvider);
+      final yarnStashList =
+          await ref.read(yarnStashListProvider(userId).future);
+      final existingYarn =
+          yarnStashList.firstWhere((y) => y.id == widget.yarnId);
+
       final updatedYarn = existingYarn.copyWith(
         brand: _brandController.text.trim(),
         colorway: _colorwayController.text.trim(),
-        dyeLot: _dyeLotController.text.trim().isEmpty 
-            ? null 
+        dyeLot: _dyeLotController.text.trim().isEmpty
+            ? null
             : _dyeLotController.text.trim(),
         quantity: double.tryParse(_quantityController.text) ?? 0.0,
         weight: _selectedWeight,
-        notes: _notesController.text.trim().isEmpty ? null : _notesController.text.trim(),
-        purchaseLocation: _purchaseLocationController.text.trim().isEmpty 
-            ? null 
+        notes: _notesController.text.trim().isEmpty
+            ? null
+            : _notesController.text.trim(),
+        purchaseLocation: _purchaseLocationController.text.trim().isEmpty
+            ? null
             : _purchaseLocationController.text.trim(),
         purchasePrice: _purchasePriceController.text.trim().isEmpty
             ? null
@@ -137,7 +138,8 @@ class _YarnEditScreenState extends ConsumerState<YarnEditScreen> {
 
       final db = ref.read(databaseProvider);
       if (db == null) {
-        throw UnsupportedError('Database not available on web. Use mobile app.');
+        throw UnsupportedError(
+            'Database not available on web. Use mobile app.');
       }
       final repository = YarnStashRepository(db);
       await repository.updateYarnStash(updatedYarn);
@@ -190,7 +192,7 @@ class _YarnEditScreenState extends ConsumerState<YarnEditScreen> {
                     fit: BoxFit.cover,
                   ),
                 ),
-              
+
               TextFormField(
                 controller: _brandController,
                 decoration: const InputDecoration(
@@ -353,7 +355,8 @@ class _YarnEditScreenState extends ConsumerState<YarnEditScreen> {
                         width: 20,
                         child: CircularProgressIndicator(
                           strokeWidth: 2,
-                          valueColor: AlwaysStoppedAnimation<Color>(Colors.white),
+                          valueColor:
+                              AlwaysStoppedAnimation<Color>(Colors.white),
                         ),
                       )
                     : const Text('Save Changes'),
@@ -365,5 +368,3 @@ class _YarnEditScreenState extends ConsumerState<YarnEditScreen> {
     );
   }
 }
-
-

@@ -18,8 +18,7 @@ class YarnDetailScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final currentUser = ref.watch(currentUserProvider);
-    final userId = currentUser?.id ?? 'temp-user-id';
+    final userId = ref.watch(effectiveUserIdProvider);
     final yarnStashAsync = ref.watch(yarnStashListProvider(userId));
 
     return Scaffold(
@@ -147,7 +146,7 @@ class YarnDetailScreen extends ConsumerWidget {
             child: Text(
               label,
               style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                    color: AppTheme.textDarkCharcoal.withOpacity(0.7),
+                    color: AppTheme.textDarkCharcoal.withValues(alpha: 0.7),
                   ),
             ),
           ),

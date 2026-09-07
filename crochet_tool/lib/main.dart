@@ -21,15 +21,9 @@ void main() async {
 
   // Initialize Supabase (required for auth and storage)
   // Must complete before running app to prevent LateInitializationError
-  try {
-    await initializeSupabase();
-  } catch (e) {
-    // If Supabase initialization fails completely, we need to handle it
-    debugPrint('❌ Supabase initialization failed: $e');
-    debugPrint(
-        '⚠️  Note: Set your Supabase URL and key in lib/core/supabase/supabase.dart');
-    debugPrint('⚠️  App will continue but auth/storage features may not work');
-    // Don't rethrow - let app continue with limited functionality
+  final supabaseState = await initializeSupabase();
+  if (!supabaseState.isInitialized && supabaseState.message != null) {
+    debugPrint('Supabase warning: ${supabaseState.message}');
   }
 
   runApp(const ProviderScope(child: MyApp()));

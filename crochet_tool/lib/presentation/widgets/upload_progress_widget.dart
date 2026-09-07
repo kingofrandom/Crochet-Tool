@@ -19,7 +19,7 @@ class UploadProgressWidget extends StatelessWidget {
         color: AppTheme.surfaceWarmCream,
         borderRadius: BorderRadius.circular(12),
         border: Border.all(
-          color: AppTheme.primarySageGreen.withOpacity(0.3),
+          color: AppTheme.primarySageGreen.withValues(alpha: 0.3),
         ),
       ),
       child: Column(
@@ -34,7 +34,7 @@ class UploadProgressWidget extends StatelessWidget {
           ],
           LinearProgressIndicator(
             value: progress / 100,
-            backgroundColor: AppTheme.textDarkCharcoal.withOpacity(0.1),
+            backgroundColor: AppTheme.textDarkCharcoal.withValues(alpha: 0.1),
             valueColor:
                 const AlwaysStoppedAnimation<Color>(AppTheme.primarySageGreen),
             minHeight: 8,
@@ -44,7 +44,7 @@ class UploadProgressWidget extends StatelessWidget {
           Text(
             '$progress%',
             style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  color: AppTheme.textDarkCharcoal.withOpacity(0.7),
+                  color: AppTheme.textDarkCharcoal.withValues(alpha: 0.7),
                 ),
           ),
         ],

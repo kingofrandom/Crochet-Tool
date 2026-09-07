@@ -25,8 +25,7 @@ class EnhancedImagePickerWidget extends StatefulWidget {
       _EnhancedImagePickerWidgetState();
 }
 
-class _EnhancedImagePickerWidgetState
-    extends State<EnhancedImagePickerWidget> {
+class _EnhancedImagePickerWidgetState extends State<EnhancedImagePickerWidget> {
   File? _selectedImage;
   final ImagePicker _picker = ImagePicker();
   int _uploadProgress = 0;
@@ -130,7 +129,7 @@ class _EnhancedImagePickerWidgetState
               color: AppTheme.surfaceWarmCream,
               borderRadius: BorderRadius.circular(12),
               border: Border.all(
-                color: AppTheme.textDarkCharcoal.withOpacity(0.2),
+                color: AppTheme.textDarkCharcoal.withValues(alpha: 0.2),
               ),
             ),
             child: hasImage
@@ -167,7 +166,7 @@ class _EnhancedImagePickerWidgetState
                           right: 8,
                           child: Container(
                             decoration: BoxDecoration(
-                              color: Colors.black.withOpacity(0.5),
+                              color: Colors.black.withValues(alpha: 0.5),
                               shape: BoxShape.circle,
                             ),
                             child: IconButton(
@@ -184,13 +183,14 @@ class _EnhancedImagePickerWidgetState
                       Icon(
                         Icons.add_photo_alternate,
                         size: 48,
-                        color: AppTheme.textDarkCharcoal.withOpacity(0.5),
+                        color: AppTheme.textDarkCharcoal.withValues(alpha: 0.5),
                       ),
                       const SizedBox(height: 8),
                       Text(
                         'Tap to add photo',
                         style: Theme.of(context).textTheme.bodyMedium?.copyWith(
-                              color: AppTheme.textDarkCharcoal.withOpacity(0.7),
+                              color: AppTheme.textDarkCharcoal
+                                  .withValues(alpha: 0.7),
                             ),
                       ),
                     ],
@@ -209,4 +209,3 @@ class _EnhancedImagePickerWidgetState
     );
   }
 }
-

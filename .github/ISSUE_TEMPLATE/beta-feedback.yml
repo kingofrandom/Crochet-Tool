@@ -1,0 +1,97 @@
+name: Beta feedback / tester issue
+description: Track actionable My Stitch Addiction beta feedback from tester missions.
+title: "[Beta] "
+labels:
+  - beta
+  - needs-triage
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use this for issues discovered through `crochet_tool/BETA_TEST_MISSIONS.md` and `crochet_tool/BETA_FEEDBACK_FORM.md`.
+  - type: input
+    id: build
+    attributes:
+      label: TestFlight build
+      description: Build number or version where this was observed.
+      placeholder: "Build 42"
+    validations:
+      required: true
+  - type: dropdown
+    id: mission
+    attributes:
+      label: Beta mission
+      options:
+        - Mission 1 — Fresh install and first project
+        - Mission 2 — Making mode / row counter resume loop
+        - Mission 3 — Pattern and project clarity
+        - Mission 4 — Accessibility and large text
+        - Mission 5 — Real project test
+        - Mission 6 — Edge cases and recovery
+        - Other / general feedback
+    validations:
+      required: true
+  - type: dropdown
+    id: severity
+    attributes:
+      label: Severity
+      options:
+        - Blocker — tester could not continue
+        - Major — tester could continue, but it was frustrating
+        - Minor — polish, wording, or layout issue
+        - Idea — feature request or suggestion
+        - Positive — thing to preserve or mention later
+    validations:
+      required: true
+  - type: textarea
+    id: summary
+    attributes:
+      label: Summary
+      description: What happened? What did the tester expect?
+      placeholder: "Tester tried to save from the project sheet with large text enabled, but the save button was clipped below the bottom of the sheet."
+    validations:
+      required: true
+  - type: textarea
+    id: reproduce
+    attributes:
+      label: Steps to reproduce
+      value: |
+        1.
+        2.
+        3.
+    validations:
+      required: false
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Evidence
+      description: Paste tester quotes, screenshots, videos, or feedback sheet links.
+    validations:
+      required: false
+  - type: textarea
+    id: devices
+    attributes:
+      label: Devices / accessibility settings
+      placeholder: "iPhone 15, iOS 18.5, larger text enabled"
+    validations:
+      required: false
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: Acceptance criteria
+      value: |
+        - [ ] Tester can complete the mission without this issue.
+        - [ ] No raw developer/configuration error is shown.
+        - [ ] Regression test added or documented as not practical.
+    validations:
+      required: false
+  - type: textarea
+    id: verification
+    attributes:
+      label: Verification plan
+      value: |
+        - [ ] flutter analyze --no-fatal-infos
+        - [ ] flutter test
+        - [ ] Manual retest of affected beta mission
+    validations:
+      required: false

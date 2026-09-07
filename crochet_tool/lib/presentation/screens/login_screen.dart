@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:crochet_tool/core/theme/app_theme.dart';
+import 'package:crochet_tool/presentation/helpers/beta_safe_error_message.dart';
 import 'package:crochet_tool/presentation/providers/auth_provider.dart';
 
 class LoginScreen extends ConsumerStatefulWidget {
@@ -15,7 +16,6 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _formKey = GlobalKey<FormState>();
   final _emailController = TextEditingController();
   final _passwordController = TextEditingController();
-  final bool _isLogin = true;
   bool _obscurePassword = true;
 
   @override
@@ -32,31 +32,34 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
 
     final authController = ref.read(authControllerProvider.notifier);
 
-    if (_isLogin) {
-      await authController.signInWithEmail(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
-    } else {
-      await authController.signUpWithEmail(
-        _emailController.text.trim(),
-        _passwordController.text,
-      );
-    }
+    await authController.signInWithEmail(
+      _emailController.text.trim(),
+      _passwordController.text,
+    );
 
     if (mounted) {
       final authState = ref.read(authControllerProvider);
       if (authState.hasValue && !authState.hasError) {
-        context.go('/');
+        context.go('/beta');
       } else if (authState.hasError) {
+        final message = betaSafeErrorMessage(
+          authState.error,
+          fallback:
+              'Email sign-in is unavailable right now. Continue in demo mode or try again later.',
+        );
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
-            content: Text('Error: ${authState.error}'),
+            content: Text(message),
             backgroundColor: Colors.red,
           ),
         );
       }
     }
+  }
+
+  void _continueInDemoMode() {
+    ref.read(demoModeEnabledProvider.notifier).state = true;
+    context.go('/beta');
   }
 
   @override
@@ -90,7 +93,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     Column(
                       children: [
                         Text(
-                          'Crochet Companion',
+                          'My Stitch Addiction',
                           textAlign: TextAlign.center,
                           style: Theme.of(context).textTheme.displayLarge,
                         ),
@@ -128,16 +131,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                               margin: const EdgeInsets.only(
                                   bottom: AppTheme.spacingLG),
                               decoration: BoxDecoration(
-                                color: AppTheme.error.withOpacity(0.15),
+                                color: AppTheme.error.withValues(alpha: 0.15),
                                 borderRadius:
                                     BorderRadius.circular(AppTheme.radiusMD),
                                 border: Border.all(
-                                  color: AppTheme.error.withOpacity(0.3),
+                                  color: AppTheme.error.withValues(alpha: 0.3),
                                   width: 1,
                                 ),
                               ),
                               child: Text(
-                                authState.error.toString(),
+                                betaSafeErrorMessage(
+                                  authState.error,
+                                  fallback:
+                                      'Email sign-in is unavailable right now. Continue in demo mode or try again later.',
+                                ),
                                 style: Theme.of(context)
                                     .textTheme
                                     .bodySmall
@@ -234,7 +241,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                                       ),
                                     )
                                   : Text(
-                                      _isLogin ? 'Sign In' : 'Sign Up',
+                                      'Sign In',
                                       style: Theme.of(context)
                                           .textTheme
                                           .bodyLarge
@@ -246,45 +253,20 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                             ),
                           ),
                           const SizedBox(height: AppTheme.spacingXL),
-                          // Sign Up Link
-                          TextButton(
-                            onPressed: authState.isLoading
-                                ? null
-                                : () {
-                                    if (_isLogin) {
-                                      context.go('/signup');
-                                    } else {
-                                      context.go('/login');
-                                    }
-                                  },
-                            child: RichText(
-                              textAlign: TextAlign.center,
-                              text: TextSpan(
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
-                                    ?.copyWith(
+                          Text(
+                            'Beta access is invite-only. Sign in with your beta account or use demo mode to try the local maker loop.',
+                            textAlign: TextAlign.center,
+                            style:
+                                Theme.of(context).textTheme.bodySmall?.copyWith(
                                       color: AppTheme.textSecondary,
                                     ),
-                                children: [
-                                  TextSpan(
-                                    text: _isLogin
-                                        ? "Don't have an account? "
-                                        : 'Already have an account? ',
-                                  ),
-                                  TextSpan(
-                                    text: _isLogin ? 'Sign Up' : 'Sign In',
-                                    style: Theme.of(context)
-                                        .textTheme
-                                        .bodySmall
-                                        ?.copyWith(
-                                          color: AppTheme.primary,
-                                          fontWeight: FontWeight.w600,
-                                        ),
-                                  ),
-                                ],
-                              ),
-                            ),
+                          ),
+                          OutlinedButton.icon(
+                            onPressed: authState.isLoading
+                                ? null
+                                : _continueInDemoMode,
+                            icon: const Icon(Icons.lock_open_outlined),
+                            label: const Text('Continue in demo mode'),
                           ),
                         ],
                       ),

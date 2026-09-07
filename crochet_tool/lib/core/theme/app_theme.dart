@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-/// Modern purple/lavender theme matching Crochet Companion App design
+/// Modern purple/lavender theme matching My Stitch Addiction beta design
 class AppTheme {
   // Primary Colors - Purple/Lavender Palette
   static const Color primary = Color(0xFFC8A8E0);
@@ -17,10 +17,13 @@ class AppTheme {
 
   // Surface Colors
   static const Color surface = Color(0xFFFFFFFF);
-  static const Color surfaceGlass = Color(0xB3FFFFFF); // rgba(255, 255, 255, 0.7)
-  static const Color surfaceGlassStrong = Color(0xD9FFFFFF); // rgba(255, 255, 255, 0.85)
+  static const Color surfaceGlass =
+      Color(0xB3FFFFFF); // rgba(255, 255, 255, 0.7)
+  static const Color surfaceGlassStrong =
+      Color(0xD9FFFFFF); // rgba(255, 255, 255, 0.85)
   static const Color surfaceVariant = Color(0xFFF8F5FF);
-  static const Color surfacePurple = Color(0x1AC8A8E0); // rgba(200, 168, 224, 0.1)
+  static const Color surfacePurple =
+      Color(0x1AC8A8E0); // rgba(200, 168, 224, 0.1)
 
   // Text Colors
   static const Color textPrimary = Color(0xFF2D2D3A);
@@ -31,7 +34,8 @@ class AppTheme {
 
   // Border Colors
   static const Color border = Color(0x26C8A8E0); // rgba(200, 168, 224, 0.15)
-  static const Color borderLight = Color(0x14C8A8E0); // rgba(200, 168, 224, 0.08)
+  static const Color borderLight =
+      Color(0x14C8A8E0); // rgba(200, 168, 224, 0.08)
 
   // Status Colors
   static const Color success = Color(0xFF98D4A4);
@@ -56,8 +60,10 @@ class AppTheme {
   static const double radiusXXL = 24.0;
 
   // Gradient Colors
-  static const Color cardGradientStart = Color(0x4DE8D5F2); // rgba(232, 213, 242, 0.3)
-  static const Color cardGradientEnd = Color(0x33D4B5E8); // rgba(212, 181, 232, 0.2)
+  static const Color cardGradientStart =
+      Color(0x4DE8D5F2); // rgba(232, 213, 242, 0.3)
+  static const Color cardGradientEnd =
+      Color(0x33D4B5E8); // rgba(212, 181, 232, 0.2)
 
   // Legacy color names for backward compatibility (deprecated)
   @Deprecated('Use primary instead')
@@ -207,7 +213,7 @@ class AppTheme {
         backgroundColor: primary,
         foregroundColor: textOnPrimary,
         elevation: 4,
-        shadowColor: primary.withOpacity(0.3),
+        shadowColor: primary.withValues(alpha: 0.3),
         textStyle: GoogleFonts.inter(
           fontSize: 16,
           fontWeight: FontWeight.w600,
@@ -268,7 +274,7 @@ class AppTheme {
   /// Box shadow for cards (small)
   static List<BoxShadow> get shadowSM => [
         BoxShadow(
-          color: primary.withOpacity(0.08),
+          color: primary.withValues(alpha: 0.08),
           offset: const Offset(0, 2),
           blurRadius: 4,
           spreadRadius: 0,
@@ -278,7 +284,7 @@ class AppTheme {
   /// Box shadow for cards (medium)
   static List<BoxShadow> get shadowMD => [
         BoxShadow(
-          color: primary.withOpacity(0.12),
+          color: primary.withValues(alpha: 0.12),
           offset: const Offset(0, 4),
           blurRadius: 8,
           spreadRadius: 0,
@@ -288,7 +294,7 @@ class AppTheme {
   /// Box shadow for cards (large)
   static List<BoxShadow> get shadowLG => [
         BoxShadow(
-          color: primary.withOpacity(0.15),
+          color: primary.withValues(alpha: 0.15),
           offset: const Offset(0, 8),
           blurRadius: 16,
           spreadRadius: 0,
@@ -298,7 +304,7 @@ class AppTheme {
   /// Box shadow for cards (extra large)
   static List<BoxShadow> get shadowXL => [
         BoxShadow(
-          color: primary.withOpacity(0.2),
+          color: primary.withValues(alpha: 0.2),
           offset: const Offset(0, 12),
           blurRadius: 24,
           spreadRadius: 0,

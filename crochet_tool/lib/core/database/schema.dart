@@ -1,16 +1,13 @@
 import 'package:powersync/powersync.dart';
 
-// PowerSync Schema for Crochet Studio
+// PowerSync schema for the yarn project tracker.
 // Note: SQLite uses TEXT for UUIDs and timestamps
-// Primary keys are defined in the actual SQL schema, not in PowerSync Schema definition
 const schema = Schema([
   Table('profiles', [
-    Column.text('id'),
     Column.text('username'),
     Column.text('theme_preference'),
   ]),
   Table('yarn_stash', [
-    Column.text('id'),
     Column.text('user_id'),
     Column.text('brand'),
     Column.text('colorway'),
@@ -28,7 +25,6 @@ const schema = Schema([
     Column.text('updated_at'), // Last modified
   ]),
   Table('projects', [
-    Column.text('id'),
     Column.text('user_id'),
     Column.text('title'),
     Column.text('status'),
@@ -41,14 +37,12 @@ const schema = Schema([
     Column.text('difficulty'), // Difficulty level
   ]),
   Table('counters', [
-    Column.text('id'),
     Column.text('project_id'),
     Column.text('label'),
     Column.integer('current_count'),
     Column.integer('max_count'),
   ]),
   Table('shopping_list', [
-    Column.text('id'),
     Column.text('user_id'),
     Column.text('item_name'),
     Column.text('category'), // 'yarn', 'hook', 'needle', 'accessory', 'other'
@@ -59,7 +53,6 @@ const schema = Schema([
     Column.text('updated_at'),
   ]),
   Table('queue', [
-    Column.text('id'),
     Column.text('user_id'),
     Column.text('item_type'), // 'pattern', 'project'
     Column.text('item_id'), // ID of the pattern or project
@@ -69,7 +62,6 @@ const schema = Schema([
     Column.text('created_at'),
   ]),
   Table('patterns', [
-    Column.text('id'),
     Column.text('user_id'),
     Column.text('title'),
     Column.text('designer'),
@@ -84,7 +76,6 @@ const schema = Schema([
     Column.text('updated_at'),
   ]),
   Table('file_uploads', [
-    Column.text('id'),
     Column.text('user_id'),
     Column.text('local_path'),
     Column.text('bucket'),

@@ -21,20 +21,29 @@ YarnStash _$YarnStashFromJson(Map<String, dynamic> json) {
 /// @nodoc
 mixin _$YarnStash {
   String get id => throw _privateConstructorUsedError;
+  @JsonKey(name: 'user_id')
   String get userId => throw _privateConstructorUsedError;
   String get brand => throw _privateConstructorUsedError;
   String get colorway => throw _privateConstructorUsedError;
+  @JsonKey(name: 'dye_lot')
   String? get dyeLot => throw _privateConstructorUsedError;
   double get quantity => throw _privateConstructorUsedError;
   String get weight => throw _privateConstructorUsedError;
+  @JsonKey(name: 'photo_url')
   String? get photoUrl => throw _privateConstructorUsedError;
   String? get notes => throw _privateConstructorUsedError;
+  @JsonKey(name: 'purchase_location')
   String? get purchaseLocation => throw _privateConstructorUsedError;
+  @JsonKey(name: 'purchase_price')
   double? get purchasePrice => throw _privateConstructorUsedError;
+  @JsonKey(name: 'purchase_date')
   String? get purchaseDate => throw _privateConstructorUsedError;
   double? get yardage => throw _privateConstructorUsedError;
+  @JsonKey(name: 'fiber_content')
   String? get fiberContent => throw _privateConstructorUsedError;
+  @JsonKey(name: 'created_at')
   String? get createdAt => throw _privateConstructorUsedError;
+  @JsonKey(name: 'updated_at')
   String? get updatedAt => throw _privateConstructorUsedError;
 
   Map<String, dynamic> toJson() => throw _privateConstructorUsedError;
@@ -50,21 +59,21 @@ abstract class $YarnStashCopyWith<$Res> {
   @useResult
   $Res call(
       {String id,
-      String userId,
+      @JsonKey(name: 'user_id') String userId,
       String brand,
       String colorway,
-      String? dyeLot,
+      @JsonKey(name: 'dye_lot') String? dyeLot,
       double quantity,
       String weight,
-      String? photoUrl,
+      @JsonKey(name: 'photo_url') String? photoUrl,
       String? notes,
-      String? purchaseLocation,
-      double? purchasePrice,
-      String? purchaseDate,
+      @JsonKey(name: 'purchase_location') String? purchaseLocation,
+      @JsonKey(name: 'purchase_price') double? purchasePrice,
+      @JsonKey(name: 'purchase_date') String? purchaseDate,
       double? yardage,
-      String? fiberContent,
-      String? createdAt,
-      String? updatedAt});
+      @JsonKey(name: 'fiber_content') String? fiberContent,
+      @JsonKey(name: 'created_at') String? createdAt,
+      @JsonKey(name: 'updated_at') String? updatedAt});
 }
 
 /// @nodoc
@@ -176,21 +185,21 @@ abstract class _$$YarnStashImplCopyWith<$Res>
   @useResult
   $Res call(
       {String id,
-      String userId,
+      @JsonKey(name: 'user_id') String userId,
       String brand,
       String colorway,
-      String? dyeLot,
+      @JsonKey(name: 'dye_lot') String? dyeLot,
       double quantity,
       String weight,
-      String? photoUrl,
+      @JsonKey(name: 'photo_url') String? photoUrl,
       String? notes,
-      String? purchaseLocation,
-      double? purchasePrice,
-      String? purchaseDate,
+      @JsonKey(name: 'purchase_location') String? purchaseLocation,
+      @JsonKey(name: 'purchase_price') double? purchasePrice,
+      @JsonKey(name: 'purchase_date') String? purchaseDate,
       double? yardage,
-      String? fiberContent,
-      String? createdAt,
-      String? updatedAt});
+      @JsonKey(name: 'fiber_content') String? fiberContent,
+      @JsonKey(name: 'created_at') String? createdAt,
+      @JsonKey(name: 'updated_at') String? updatedAt});
 }
 
 /// @nodoc
@@ -295,21 +304,21 @@ class __$$YarnStashImplCopyWithImpl<$Res>
 class _$YarnStashImpl implements _YarnStash {
   const _$YarnStashImpl(
       {required this.id,
-      required this.userId,
+      @JsonKey(name: 'user_id') required this.userId,
       required this.brand,
       required this.colorway,
-      this.dyeLot,
+      @JsonKey(name: 'dye_lot') this.dyeLot,
       required this.quantity,
       required this.weight,
-      this.photoUrl,
+      @JsonKey(name: 'photo_url') this.photoUrl,
       this.notes,
-      this.purchaseLocation,
-      this.purchasePrice,
-      this.purchaseDate,
+      @JsonKey(name: 'purchase_location') this.purchaseLocation,
+      @JsonKey(name: 'purchase_price') this.purchasePrice,
+      @JsonKey(name: 'purchase_date') this.purchaseDate,
       this.yardage,
-      this.fiberContent,
-      this.createdAt,
-      this.updatedAt});
+      @JsonKey(name: 'fiber_content') this.fiberContent,
+      @JsonKey(name: 'created_at') this.createdAt,
+      @JsonKey(name: 'updated_at') this.updatedAt});
 
   factory _$YarnStashImpl.fromJson(Map<String, dynamic> json) =>
       _$$YarnStashImplFromJson(json);
@@ -317,34 +326,43 @@ class _$YarnStashImpl implements _YarnStash {
   @override
   final String id;
   @override
+  @JsonKey(name: 'user_id')
   final String userId;
   @override
   final String brand;
   @override
   final String colorway;
   @override
+  @JsonKey(name: 'dye_lot')
   final String? dyeLot;
   @override
   final double quantity;
   @override
   final String weight;
   @override
+  @JsonKey(name: 'photo_url')
   final String? photoUrl;
   @override
   final String? notes;
   @override
+  @JsonKey(name: 'purchase_location')
   final String? purchaseLocation;
   @override
+  @JsonKey(name: 'purchase_price')
   final double? purchasePrice;
   @override
+  @JsonKey(name: 'purchase_date')
   final String? purchaseDate;
   @override
   final double? yardage;
   @override
+  @JsonKey(name: 'fiber_content')
   final String? fiberContent;
   @override
+  @JsonKey(name: 'created_at')
   final String? createdAt;
   @override
+  @JsonKey(name: 'updated_at')
   final String? updatedAt;
 
   @override
@@ -422,21 +440,21 @@ class _$YarnStashImpl implements _YarnStash {
 abstract class _YarnStash implements YarnStash {
   const factory _YarnStash(
       {required final String id,
-      required final String userId,
+      @JsonKey(name: 'user_id') required final String userId,
       required final String brand,
       required final String colorway,
-      final String? dyeLot,
+      @JsonKey(name: 'dye_lot') final String? dyeLot,
       required final double quantity,
       required final String weight,
-      final String? photoUrl,
+      @JsonKey(name: 'photo_url') final String? photoUrl,
       final String? notes,
-      final String? purchaseLocation,
-      final double? purchasePrice,
-      final String? purchaseDate,
+      @JsonKey(name: 'purchase_location') final String? purchaseLocation,
+      @JsonKey(name: 'purchase_price') final double? purchasePrice,
+      @JsonKey(name: 'purchase_date') final String? purchaseDate,
       final double? yardage,
-      final String? fiberContent,
-      final String? createdAt,
-      final String? updatedAt}) = _$YarnStashImpl;
+      @JsonKey(name: 'fiber_content') final String? fiberContent,
+      @JsonKey(name: 'created_at') final String? createdAt,
+      @JsonKey(name: 'updated_at') final String? updatedAt}) = _$YarnStashImpl;
 
   factory _YarnStash.fromJson(Map<String, dynamic> json) =
       _$YarnStashImpl.fromJson;
@@ -444,34 +462,43 @@ abstract class _YarnStash implements YarnStash {
   @override
   String get id;
   @override
+  @JsonKey(name: 'user_id')
   String get userId;
   @override
   String get brand;
   @override
   String get colorway;
   @override
+  @JsonKey(name: 'dye_lot')
   String? get dyeLot;
   @override
   double get quantity;
   @override
   String get weight;
   @override
+  @JsonKey(name: 'photo_url')
   String? get photoUrl;
   @override
   String? get notes;
   @override
+  @JsonKey(name: 'purchase_location')
   String? get purchaseLocation;
   @override
+  @JsonKey(name: 'purchase_price')
   double? get purchasePrice;
   @override
+  @JsonKey(name: 'purchase_date')
   String? get purchaseDate;
   @override
   double? get yardage;
   @override
+  @JsonKey(name: 'fiber_content')
   String? get fiberContent;
   @override
+  @JsonKey(name: 'created_at')
   String? get createdAt;
   @override
+  @JsonKey(name: 'updated_at')
   String? get updatedAt;
   @override
   @JsonKey(ignore: true)

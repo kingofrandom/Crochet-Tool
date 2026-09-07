@@ -14,8 +14,20 @@ class CounterRepository {
       return Stream.value([]);
     }
     return _db
-        .watch('SELECT * FROM counters WHERE project_id = "$projectId"')
-        .map((rows) => rows.map((row) => Counter.fromJson(row)).toList());
+        .watch("SELECT * FROM counters WHERE project_id = '$projectId'")
+        .map((rows) => rows.map(counterFromRow).toList());
+  }
+
+  static Counter counterFromRow(Map<String, Object?> row) {
+    return Counter(
+      id: row['id'] as String,
+      projectId: row['project_id'] as String? ?? row['projectId'] as String,
+      label: row['label'] as String? ?? 'Counter',
+      currentCount:
+          (row['current_count'] as num? ?? row['currentCount'] as num? ?? 0)
+              .toInt(),
+      maxCount: (row['max_count'] as num? ?? row['maxCount'] as num?)?.toInt(),
+    );
   }
 
   /// Add a new counter

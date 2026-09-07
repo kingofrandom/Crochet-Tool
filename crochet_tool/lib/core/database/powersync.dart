@@ -4,9 +4,12 @@ import 'package:path/path.dart';
 import 'package:path_provider/path_provider.dart';
 import 'package:powersync/powersync.dart';
 
+import 'package:crochet_tool/core/demo/demo_seed_data.dart';
 import 'package:crochet_tool/core/database/schema.dart';
 
 late final PowerSyncDatabase _db;
+const bool _resetDemoFixture =
+    bool.fromEnvironment('MSA_RESET_DEMO_FIXTURE', defaultValue: false);
 
 /// Returns the initialized PowerSync database instance.
 PowerSyncDatabase get db => _db;
@@ -34,6 +37,11 @@ Future<void> openDatabase() async {
       schema: schema,
     );
     await _db.initialize();
+    if (_resetDemoFixture) {
+      await resetAndSeedDemoData(_db);
+    } else {
+      await seedDemoData(_db);
+    }
   } catch (e) {
     // On web, PowerSync might not be fully supported
     // Create a mock database or handle gracefully

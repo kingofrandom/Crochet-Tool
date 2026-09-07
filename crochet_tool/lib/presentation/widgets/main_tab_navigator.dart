@@ -1,13 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:crochet_tool/core/theme/app_theme.dart';
 import 'package:crochet_tool/presentation/screens/home_screen.dart';
-import 'package:crochet_tool/presentation/screens/pattern_generator_screen.dart';
+import 'package:crochet_tool/presentation/screens/more_screen.dart';
 import 'package:crochet_tool/presentation/screens/patterns_library_screen.dart';
-import 'package:crochet_tool/presentation/screens/shopping_list_screen.dart';
 import 'package:crochet_tool/presentation/screens/stash_list_screen.dart';
 
 /// Main tab navigator widget that provides bottom navigation bar
-/// for the core application tabs: Home, Pattern Generator, Patterns, Shopping, Stash
+/// for the core beta tabs: Projects, Patterns, Add, Stash, and More.
 class MainTabNavigator extends StatefulWidget {
   final int initialIndex;
   const MainTabNavigator({super.key, this.initialIndex = 0});
@@ -22,21 +22,107 @@ class _MainTabNavigatorState extends State<MainTabNavigator> {
   @override
   void initState() {
     super.initState();
-    _currentIndex = widget.initialIndex;
+    _currentIndex = _navIndexToScreenIndex(widget.initialIndex);
   }
 
   final List<Widget> _screens = [
     const HomeScreen(),
-    const PatternGeneratorScreen(),
     const PatternsLibraryScreen(),
-    const ShoppingListScreen(),
     const StashListScreen(),
+    const MoreScreen(),
   ];
 
   void _onTabTapped(int index) {
+    if (index == 2) {
+      _showAddActionSheet(context);
+      return;
+    }
+
     setState(() {
-      _currentIndex = index;
+      _currentIndex = _navIndexToScreenIndex(index);
     });
+  }
+
+  void _showAddActionSheet(BuildContext context) {
+    final maxSheetHeight = MediaQuery.sizeOf(context).height * 0.9;
+
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      showDragHandle: true,
+      constraints: BoxConstraints(maxHeight: maxSheetHeight),
+      builder: (sheetContext) {
+        return SafeArea(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(
+              AppTheme.spacingLG,
+              0,
+              AppTheme.spacingLG,
+              AppTheme.spacingLG,
+            ),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Add to My Stitch Addiction',
+                  style: Theme.of(sheetContext).textTheme.titleLarge?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                ),
+                const SizedBox(height: AppTheme.spacingSM),
+                Text(
+                  'Capture the next thing you need for a beta making loop.',
+                  style: Theme.of(sheetContext).textTheme.bodyMedium?.copyWith(
+                        color: AppTheme.textSecondary,
+                      ),
+                ),
+                const SizedBox(height: AppTheme.spacingMD),
+                _AddChoiceTile(
+                  icon: Icons.work_outline,
+                  title: 'New project',
+                  subtitle: 'Start a WIP with just a title',
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/projects/add');
+                  },
+                ),
+                _AddChoiceTile(
+                  icon: Icons.inventory_2_outlined,
+                  title: 'Add yarn',
+                  subtitle: 'Log a skein into stash',
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/stash/add');
+                  },
+                ),
+                _AddChoiceTile(
+                  icon: Icons.pattern_outlined,
+                  title: 'Add pattern',
+                  subtitle: 'Save a manual pattern entry',
+                  onTap: () {
+                    Navigator.of(sheetContext).pop();
+                    context.push('/patterns/add');
+                  },
+                ),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  int _navIndexToScreenIndex(int navIndex) {
+    if (navIndex <= 1) return navIndex;
+    if (navIndex == 3) return 2;
+    if (navIndex >= 4) return 3;
+    return 0;
+  }
+
+  int get _selectedNavIndex {
+    if (_currentIndex <= 1) return _currentIndex;
+    return _currentIndex + 1;
   }
 
   @override
@@ -64,7 +150,7 @@ class _MainTabNavigatorState extends State<MainTabNavigator> {
           color: AppTheme.surfaceGlassStrong,
           boxShadow: [
             BoxShadow(
-              color: AppTheme.primary.withOpacity(0.08),
+              color: AppTheme.primary.withValues(alpha: 0.08),
               offset: const Offset(0, -4),
               blurRadius: 12,
               spreadRadius: 0,
@@ -72,7 +158,7 @@ class _MainTabNavigatorState extends State<MainTabNavigator> {
           ],
         ),
         child: BottomNavigationBar(
-          currentIndex: _currentIndex,
+          currentIndex: _selectedNavIndex,
           onTap: _onTabTapped,
           type: BottomNavigationBarType.fixed,
           selectedItemColor: AppTheme.primary,
@@ -92,43 +178,73 @@ class _MainTabNavigatorState extends State<MainTabNavigator> {
                 activeIcon: Icons.home,
                 isActive: _currentIndex == 0,
               ),
-              label: 'Home',
-            ),
-            BottomNavigationBarItem(
-              icon: _TabIcon(
-                icon: Icons.auto_awesome_outlined,
-                activeIcon: Icons.auto_awesome,
-                isActive: _currentIndex == 1,
-              ),
-              label: 'Generate',
+              label: 'Projects',
             ),
             BottomNavigationBarItem(
               icon: _TabIcon(
                 icon: Icons.pattern_outlined,
                 activeIcon: Icons.pattern,
-                isActive: _currentIndex == 2,
+                isActive: _currentIndex == 1,
               ),
               label: 'Patterns',
             ),
-            BottomNavigationBarItem(
+            const BottomNavigationBarItem(
               icon: _TabIcon(
-                icon: Icons.shopping_cart_outlined,
-                activeIcon: Icons.shopping_cart,
-                isActive: _currentIndex == 3,
+                icon: Icons.add_circle_outline,
+                activeIcon: Icons.add_circle,
+                isActive: false,
               ),
-              label: 'Shopping',
+              label: 'Add',
             ),
             BottomNavigationBarItem(
               icon: _TabIcon(
                 icon: Icons.inventory_2_outlined,
                 activeIcon: Icons.inventory_2,
-                isActive: _currentIndex == 4,
+                isActive: _currentIndex == 2,
               ),
               label: 'Stash',
+            ),
+            BottomNavigationBarItem(
+              icon: _TabIcon(
+                icon: Icons.more_horiz,
+                activeIcon: Icons.more,
+                isActive: _currentIndex == 3,
+              ),
+              label: 'More',
             ),
           ],
         ),
       ),
+    );
+  }
+}
+
+class _AddChoiceTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final VoidCallback onTap;
+
+  const _AddChoiceTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      contentPadding: EdgeInsets.zero,
+      leading: CircleAvatar(
+        backgroundColor: AppTheme.surfacePurple,
+        foregroundColor: AppTheme.primary,
+        child: Icon(icon),
+      ),
+      title: Text(title),
+      subtitle: Text(subtitle),
+      trailing: const Icon(Icons.chevron_right),
+      onTap: onTap,
     );
   }
 }
@@ -149,9 +265,7 @@ class _TabIcon extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
-        color: isActive
-            ? AppTheme.surfacePurple
-            : Colors.transparent,
+        color: isActive ? AppTheme.surfacePurple : Colors.transparent,
         borderRadius: BorderRadius.circular(AppTheme.radiusMD),
       ),
       child: Icon(
@@ -162,4 +276,3 @@ class _TabIcon extends StatelessWidget {
     );
   }
 }
-

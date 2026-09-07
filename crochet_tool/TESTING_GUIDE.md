@@ -1,4 +1,13 @@
-# Testing Guide for Crochet Studio App
+# Testing Guide for My Stitch Addiction
+
+## Beta testing docs
+
+Use these files for the current beta loop:
+
+- `BETA_RC_CHECKLIST.md` — pre-TestFlight beta release gate.
+- `BETA_TEST_MISSIONS.md` — weekly tester missions.
+- `BETA_FEEDBACK_FORM.md` — feedback form fields, response sheet triage columns, and reminder copy.
+- `BETA_REPORT_TEMPLATE.md` — weekly beta triage summary.
 
 ## Quick Start - Web Testing (Easiest)
 

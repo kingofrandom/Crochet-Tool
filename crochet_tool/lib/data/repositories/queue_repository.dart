@@ -14,7 +14,7 @@ class QueueRepository {
       return Stream.value([]);
     }
     return _db
-        .watch('SELECT * FROM queue WHERE user_id = "$userId" ORDER BY position ASC')
+        .watch("SELECT * FROM queue WHERE user_id = '$userId' ORDER BY position ASC")
         .map((rows) => rows.map((row) => QueueItem.fromJson(row)).toList());
   }
 
@@ -76,11 +76,10 @@ class QueueRepository {
     if (_db == null) {
       return 0;
     }
-    final result = await _db.get('SELECT MAX(position) as max_pos FROM queue WHERE user_id = "$userId"');
+    final result = await _db.get("SELECT MAX(position) as max_pos FROM queue WHERE user_id = '$userId'");
     if (result.isEmpty || result['max_pos'] == null) {
       return 0;
     }
     return (result['max_pos'] as int) + 1;
   }
 }
-

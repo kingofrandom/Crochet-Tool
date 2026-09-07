@@ -78,9 +78,11 @@ class _VoiceCommandWidgetState extends State<VoiceCommandWidget> {
           _lastWords = result.recognizedWords;
         });
       },
-      listenFor: const Duration(seconds: 30),
-      pauseFor: const Duration(seconds: 3),
-      localeId: 'en_US',
+      listenOptions: stt.SpeechListenOptions(
+        listenFor: const Duration(seconds: 30),
+        pauseFor: const Duration(seconds: 3),
+        localeId: 'en_US',
+      ),
     );
   }
 
@@ -103,7 +105,7 @@ class _VoiceCommandWidgetState extends State<VoiceCommandWidget> {
             padding: const EdgeInsets.all(12),
             margin: const EdgeInsets.only(bottom: 8),
             decoration: BoxDecoration(
-              color: AppTheme.primarySageGreen.withOpacity(0.1),
+              color: AppTheme.primarySageGreen.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(8),
             ),
             child: Row(
